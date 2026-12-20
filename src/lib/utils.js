@@ -162,6 +162,18 @@ export function normalizeTrip(raw) {
     maxNight: Math.max(0, Number(t.party?.maxNight) || 0),
     minScore: Math.min(10, Math.max(0, Number(t.party?.minScore) || 0)),
   }
+  /* "Your route": typed places (see lib/routePlan.js) */
+  const place = (x) => (x && typeof x.lat === 'number' && typeof x.lng === 'number'
+    ? { label: String(x.label ?? ''), town: String(x.town || x.label || ''), lat: x.lat, lng: x.lng }
+    : null)
+  t.route = t.route
+    ? {
+        start: place(t.route.start),
+        stops: (Array.isArray(t.route.stops) ? t.route.stops : [])
+          .map((x) => place(x) && { ...place(x), nights: Math.min(30, Math.max(0, Math.round(Number(x.nights ?? 1)) || 0)) })
+          .filter(Boolean),
+      }
+    : null
   t.days = Array.isArray(t.days) ? t.days : []
   t.checklist = Array.isArray(t.checklist) ? t.checklist : []
   t.days.forEach((d, i) => {

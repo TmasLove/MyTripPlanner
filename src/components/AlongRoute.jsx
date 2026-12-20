@@ -14,6 +14,7 @@ import { fetchRoadRoute, reverseTown } from '../lib/geo'
 import { fmtDur, fmtKm, inMiles, KM_PER_MI } from '../lib/utils'
 import { addPoiToTrip, removePoiFromTrip, poiLinks, inTripChecker, topStops, TOP_STOPS } from '../lib/alongActions'
 import { useCorridor } from './CorridorLayer'
+import RouteEditor from './RouteEditor'
 
 /* corridor widths offered, in km (shown as miles in English) */
 const WIDTHS_KM = [3.2, 8, 16, 24]
@@ -51,6 +52,7 @@ export default function AlongRoute() {
   const drives = useDayDrives(trip)
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-4">
+      <RouteEditor trip={trip} />
       <RouteCard trip={trip} drives={drives} />
       <ScenicCard trip={trip} drives={drives} />
     </div>

@@ -89,6 +89,7 @@ The **[live demo](https://prot10.github.io/MyTripPlanner/demo/)** is the real ap
 
 ### Road trips: along the way & stays
 Two extra planner tabs for long drives. Everything here is free and needs no API key.
+- **Your route**: type the start (a street address works), the stops with how many nights each, and the destination. Places are looked up on OpenStreetMap's free Nominatim. *Rebuild the trip* redraws the days against your daily driving limit, sleeps in a real town when a drive runs long, keeps what you planned and booked at places still on the route, and can be undone.
 - **How you drive**: *Fastest* (OSRM) or *Scenic back roads*, which steers off interstates and tolls with the free FOSSGIS Valhalla router. Each day shows its driving time against your daily limit, the main roads it uses (`I 75 → I 24`) and what the other style would cost. Scenic mode warns that mountain roads and the Blue Ridge Parkway can close in winter, with links to DriveNC and the NPS closures page.
 - **Find an overnight**: a day over your limit gets a button that proposes a real town halfway (OpenStreetMap). One click splits the day there and moves every later day back a date.
 - **Scenic stops & landmarks**: named viewpoints, waterfalls, parks, historic sites and museums within 2–15 miles of the road you actually drive, from OpenStreetMap via Overpass. Each day lists its best few in driving order, with the detour each one costs. *Add* drops a stop into the day you drive past it, at the point that adds the least distance.

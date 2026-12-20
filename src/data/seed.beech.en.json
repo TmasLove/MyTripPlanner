@@ -6,7 +6,36 @@
   "transport": "car",
   "routeStyle": "fastest",
   "maxDriveH": 9,
-  "party": { "guests": 4, "bedrooms": 2, "maxNight": 300, "minScore": 8 },
+  "party": {
+    "guests": 4,
+    "bedrooms": 2,
+    "maxNight": 300,
+    "minScore": 8
+  },
+  "route": {
+    "start": {
+      "label": "Miami, FL",
+      "town": "Miami, FL",
+      "lat": 25.77416,
+      "lng": -80.1936
+    },
+    "stops": [
+      {
+        "label": "Nashville, TN",
+        "town": "Nashville, TN",
+        "lat": 36.16228,
+        "lng": -86.7743,
+        "nights": 2
+      },
+      {
+        "label": "Beech Mountain, NC",
+        "town": "Beech Mountain, NC",
+        "lat": 36.20909,
+        "lng": -81.8818,
+        "nights": 4
+      }
+    ]
+  },
   "notes": "A sample winter road trip: a long drive split overnight, two nights in Nashville, then four in the North Carolina mountains with Beech and Sugar Mountain close by.",
   "days": [
     {
@@ -19,7 +48,7 @@
           "time": "07:00",
           "dur": 15,
           "title": "Leave Miami",
-          "notes": "Leaving from somewhere else? Edit this stop and the whole route redraws.",
+          "notes": "Early start: Day 1 is the longest drive of the trip. To leave from your exact address, change the start in Along the way → Your route.",
           "lat": 25.77416,
           "lng": -80.1936,
           "links": [],
@@ -65,7 +94,12 @@
           "notes": "First night in town: live music on Broadway, a block from the Ryman.",
           "lat": 36.16125,
           "lng": -86.7785,
-          "links": [{ "label": "Ryman", "url": "https://www.ryman.com" }]
+          "links": [
+            {
+              "label": "Ryman",
+              "url": "https://www.ryman.com"
+            }
+          ]
         },
         {
           "type": "hotel",
@@ -91,7 +125,12 @@
           "notes": "",
           "lat": 36.15817,
           "lng": -86.77609,
-          "links": [{ "label": "Official site", "url": "https://www.countrymusichalloffame.org" }]
+          "links": [
+            {
+              "label": "Official site",
+              "url": "https://www.countrymusichalloffame.org"
+            }
+          ]
         },
         {
           "type": "activity",
@@ -152,7 +191,12 @@
           "lat": 36.19144,
           "lng": -81.87812,
           "must": true,
-          "links": [{ "label": "Beech Mountain Resort", "url": "https://www.beechmountainresort.com" }]
+          "links": [
+            {
+              "label": "Beech Mountain Resort",
+              "url": "https://www.beechmountainresort.com"
+            }
+          ]
         },
         {
           "type": "hotel",
@@ -178,7 +222,12 @@
           "notes": "Twenty minutes from Beech. Good for a change of slopes.",
           "lat": 36.12735,
           "lng": -81.86011,
-          "links": [{ "label": "Sugar Mountain", "url": "https://www.skisugar.com" }]
+          "links": [
+            {
+              "label": "Sugar Mountain",
+              "url": "https://www.skisugar.com"
+            }
+          ]
         },
         {
           "type": "hotel",
@@ -204,7 +253,12 @@
           "notes": "The Mile High Swinging Bridge. Winter opening depends on the weather: check the same morning.",
           "lat": 36.09537,
           "lng": -81.83431,
-          "links": [{ "label": "Official site", "url": "https://grandfather.com" }]
+          "links": [
+            {
+              "label": "Official site",
+              "url": "https://grandfather.com"
+            }
+          ]
         },
         {
           "type": "food",
@@ -243,12 +297,36 @@
     }
   ],
   "checklist": [
-    { "text": "Book the Beech Mountain cabin, Feb 4–8, 2+ bedrooms", "done": false, "link": "" },
-    { "text": "Book Nashville for Feb 2–3 (2 nights)", "done": false, "link": "" },
-    { "text": "Book the Tifton stop for Feb 1", "done": false, "link": "" },
-    { "text": "Buy lift tickets online for Beech (Feb 5) and Sugar (Feb 6)", "done": false, "link": "" },
-    { "text": "4WD/AWD or snow chains for the mountain roads", "done": false, "link": "" },
-    { "text": "Check road conditions on DriveNC before the mountain drive", "done": false, "link": "https://drivenc.gov" }
+    {
+      "text": "Book the Beech Mountain cabin, Feb 4–8, 2+ bedrooms",
+      "done": false,
+      "link": ""
+    },
+    {
+      "text": "Book Nashville for Feb 2–3 (2 nights)",
+      "done": false,
+      "link": ""
+    },
+    {
+      "text": "Book the Tifton stop for Feb 1",
+      "done": false,
+      "link": ""
+    },
+    {
+      "text": "Buy lift tickets online for Beech (Feb 5) and Sugar (Feb 6)",
+      "done": false,
+      "link": ""
+    },
+    {
+      "text": "4WD/AWD or snow chains for the mountain roads",
+      "done": false,
+      "link": ""
+    },
+    {
+      "text": "Check road conditions on DriveNC before the mountain drive",
+      "done": false,
+      "link": "https://drivenc.gov"
+    }
   ],
   "suggestions": []
 }

@@ -133,6 +133,9 @@ export const useTrip = create(
           return { ...t, days }
         })),
 
+      /* "Your route" rebuilt the days (or an undo puts the old ones back) */
+      replaceRoute: (days, route) => set((s) => upd(s, (t) => normalizeTrip({ ...t, days, route }))),
+
       /* book a stay for a run of nights: each night's hotel item carries the
          nightly price (that is how the budget counts hotels) */
       setStay: (dayIds, hotel) =>
