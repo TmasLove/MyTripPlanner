@@ -110,11 +110,11 @@ Two extra planner tabs for long drives. Everything here is free and needs no API
 | UI | React 19 · Tailwind CSS 4 · lucide-react |
 | i18n | i18next · react-i18next (it/en, extensible) |
 | State | zustand (persisted, versioned migrations) |
-| Map | Leaflet / react-leaflet · CARTO Voyager tiles |
+| Map | Leaflet / react-leaflet · OpenStreetMap tiles |
 | Drag & drop | dnd-kit |
 | Build | Vite |
 
-**Free services used at runtime** (no keys, no accounts): OpenStreetMap/CARTO tiles, [Nominatim](https://nominatim.org) geocoding, [OSRM](http://project-osrm.org) routing & directions, Wikipedia geosearch for imagery. All responses are cached client-side to stay polite with the public endpoints.
+**Free services used at runtime** (no keys, no accounts): OpenStreetMap tiles, [Nominatim](https://nominatim.org) geocoding, [OSRM](http://project-osrm.org) routing & directions, [FOSSGIS Valhalla](https://valhalla1.openstreetmap.de) for scenic routing, the [Overpass API](https://overpass-api.de) for stops and lodging along the route, Wikipedia geosearch for imagery. All responses are cached client-side to stay polite with the public endpoints.
 
 ## Getting started
 
