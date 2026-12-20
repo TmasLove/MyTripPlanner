@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { MapContainer, TileLayer, Polyline, CircleMarker } from 'react-leaflet'
+import { TILE_URL, TILE_MAX_ZOOM } from '../lib/tiles'
 import {
   Bot, X, Send, Square, RotateCcw, Wrench, TriangleAlert, Undo2, MapPin, Trash2,
   Pencil, CalendarPlus, Search, Sparkles, ListChecks, Route, Settings2, Camera,
@@ -432,7 +433,7 @@ function MiniMap({ dayNumber, highlight }) {
         keyboard={false}
         className="h-full w-full"
       >
-        <TileLayer url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png" subdomains="abcd" />
+        <TileLayer url={TILE_URL} maxZoom={TILE_MAX_ZOOM} />
         {coords.length > 1 && (
           <Polyline positions={coords} pathOptions={{ color: day?.color ?? '#f59e0b', weight: 3, opacity: 0.75 }} />
         )}

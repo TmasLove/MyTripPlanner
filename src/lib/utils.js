@@ -57,10 +57,22 @@ export function fmtMoney(v, currency = 'USD') {
   }).format(Math.round(v))
 }
 
-export function fmtKm(v) {
+/* distances are stored in km everywhere; English shows miles */
+export const inMiles = () => i18n.language === 'en'
+export const KM_PER_MI = 1.609344
+
+export function fmtKm(v, digits = 0) {
+  const mi = inMiles()
+  const n = mi ? v / KM_PER_MI : v
   return new Intl.NumberFormat(intlLocale(), {
-    style: 'unit', unit: 'kilometer', maximumFractionDigits: 0,
-  }).format(Math.round(v))
+    style: 'unit', unit: mi ? 'mile' : 'kilometer', maximumFractionDigits: digits,
+  }).format(digits ? n : Math.round(n))
+}
+
+/* a Date as YYYY-MM-DD in local time (never toISOString: that is UTC) */
+export function isoDate(d) {
+  if (!d) return ''
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 }
 
 /* fuel price units: how the user (or the agent) expressed the pump price.
@@ -140,6 +152,15 @@ export function normalizeTrip(raw) {
     gasPrice: Number(t.car?.gasPrice) || Number(t.car?.gasPerGal) || 4.8,
     gasUnit: Object.keys(GAS_UNITS).includes(t.car?.gasUnit) ? t.car.gasUnit : 'usd_gal',
     model: typeof t.car?.model === 'string' ? t.car.model : '',
+  }
+  /* road-trip extras: route style, daily driving limit, who is travelling */
+  t.routeStyle = t.routeStyle === 'scenic' ? 'scenic' : 'fastest'
+  t.maxDriveH = Math.min(16, Math.max(2, Number(t.maxDriveH) || 8))
+  t.party = {
+    guests: Math.min(16, Math.max(1, Number(t.party?.guests) || 2)),
+    bedrooms: Math.min(8, Math.max(1, Number(t.party?.bedrooms) || 1)),
+    maxNight: Math.max(0, Number(t.party?.maxNight) || 0),
+    minScore: Math.min(10, Math.max(0, Number(t.party?.minScore) || 0)),
   }
   t.days = Array.isArray(t.days) ? t.days : []
   t.checklist = Array.isArray(t.checklist) ? t.checklist : []

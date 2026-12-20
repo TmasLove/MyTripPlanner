@@ -87,6 +87,20 @@ The **[live demo](https://prot10.github.io/MyTripPlanner/demo/)** is the real ap
 - **Fully internationalized** (i18next): Italian and English out of the box, picked from the browser on first visit and switchable anytime from the language selector (dashboard, planner header, interview composer). Dates, numbers and currencies follow the locale (`it-IT` / `en-US`).
 - **Ulisse speaks your language natively** — the system prompts, the interview, the notebook and every suggestion exist per language (`server/prompts/<lang>/`), and even the demo trip ships in both languages. Adding a language = one locale JSON + one prompts folder + one registry entry.
 
+### Road trips: along the way & stays
+Two extra planner tabs for long drives. Everything here is free and needs no API key.
+- **How you drive**: *Fastest* (OSRM) or *Scenic back roads*, which steers off interstates and tolls with the free FOSSGIS Valhalla router. Each day shows its driving time against your daily limit, the main roads it uses (`I 75 → I 24`) and what the other style would cost. Scenic mode warns that mountain roads and the Blue Ridge Parkway can close in winter, with links to DriveNC and the NPS closures page.
+- **Find an overnight**: a day over your limit gets a button that proposes a real town halfway (OpenStreetMap). One click splits the day there and moves every later day back a date.
+- **Scenic stops & landmarks**: named viewpoints, waterfalls, parks, historic sites and museums within 2–15 miles of the road you actually drive, from OpenStreetMap via Overpass. Each day lists its best few in driving order, with the detour each one costs. *Add* drops a stop into the day you drive past it, at the point that adds the least distance.
+- **Stays**: set guests, bedrooms, a nightly budget and a minimum review score once. Every night stop then gets:
+  - live Booking.com prices and review scores (the local headless search Ulisse already uses);
+  - real lodging nearby from OpenStreetMap;
+  - Airbnb, Vrbo, Booking.com and Google Hotels searches prefilled with your dates, guests, bedrooms and budget. Airbnb and Vrbo have no free API and block scraping, so these open on their own sites.
+
+  *Use* books a result into those nights, and the budget picks up the price.
+- In English, distances show in miles.
+- The base map now uses OpenStreetMap's own tiles: CARTO's free basemaps started answering with an "API key required" image.
+
 ![Dashboard](docs/dashboard.png)
 
 ## Tech stack

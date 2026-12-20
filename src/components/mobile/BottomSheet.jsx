@@ -61,12 +61,29 @@ export default function BottomSheet({ snap, onSnapChange, peekPx = 130, halfFrac
   const onPointerDown = (e) => {
     if (keyboardInset > 0) return // keyboard owns the layout: no drags
     const off = offsetsRef.current
-    dragRef.current = { startY: e.clientY, startOff: off[snap], samples: [{ y: e.clientY, t: e.timeStamp }] }
-    e.currentTarget.setPointerCapture(e.pointerId)
+    dragRef.current = { startY: e.clientY, startOff: off[snap], samples: [{ y: e.clientY, t: e.timeStamp }], moved: false }
+    /* follow the pointer on window instead of capturing it: a capture sends
+       the tap's click to this wrapper, so the tab buttons inside never fired */
+    const id = e.pointerId
+    const move = (ev) => { if (ev.pointerId === id) onPointerMove(ev) }
+    const up = (ev) => {
+      if (ev.pointerId !== id) return
+      window.removeEventListener('pointermove', move)
+      window.removeEventListener('pointerup', up)
+      window.removeEventListener('pointercancel', up)
+      endDrag(ev)
+    }
+    window.addEventListener('pointermove', move)
+    window.addEventListener('pointerup', up)
+    window.addEventListener('pointercancel', up)
   }
   const onPointerMove = (e) => {
     const d = dragRef.current
     if (!d) return
+    if (!d.moved) {
+      if (Math.abs(e.clientY - d.startY) < 6) return // still a tap
+      d.moved = true
+    }
     const off = offsetsRef.current
     const y = Math.min(off.peek, Math.max(off.full, d.startOff + (e.clientY - d.startY)))
     apply(y, false)
@@ -115,9 +132,6 @@ export default function BottomSheet({ snap, onSnapChange, peekPx = 130, halfFrac
         <div
           className="touch-none select-none"
           onPointerDown={onPointerDown}
-          onPointerMove={onPointerMove}
-          onPointerUp={endDrag}
-          onPointerCancel={endDrag}
         >
           <button
             onClick={cycle}

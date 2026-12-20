@@ -1,0 +1,254 @@
+{
+  "title": "Miami → Nashville → Beech Mountain",
+  "subtitle": "Winter road trip for 4: music city, then the slopes",
+  "startDate": "2027-02-01",
+  "currency": "USD",
+  "transport": "car",
+  "routeStyle": "fastest",
+  "maxDriveH": 9,
+  "party": { "guests": 4, "bedrooms": 2, "maxNight": 300, "minScore": 8 },
+  "notes": "A sample winter road trip: a long drive split overnight, two nights in Nashville, then four in the North Carolina mountains with Beech and Sugar Mountain close by.",
+  "days": [
+    {
+      "title": "Miami → Tifton, GA",
+      "night": "Tifton, GA",
+      "color": "#f59e0b",
+      "items": [
+        {
+          "type": "activity",
+          "time": "07:00",
+          "dur": 15,
+          "title": "Leave Miami",
+          "notes": "Leaving from somewhere else? Edit this stop and the whole route redraws.",
+          "lat": 25.77416,
+          "lng": -80.1936,
+          "links": [],
+          "noWiki": true
+        },
+        {
+          "type": "drive",
+          "time": "07:15",
+          "dur": 525,
+          "title": "Miami → Tifton, GA",
+          "notes": "Florida's Turnpike, then I-75 north. Swap drivers every couple of hours.",
+          "links": []
+        },
+        {
+          "type": "hotel",
+          "title": "Overnight in Tifton, GA",
+          "notes": "Halfway stop on I-75. Pick a place in the Stays tab.",
+          "lat": 31.45497,
+          "lng": -83.51083,
+          "links": [],
+          "noWiki": true
+        }
+      ]
+    },
+    {
+      "title": "Tifton → Nashville",
+      "night": "Nashville, TN",
+      "color": "#f43f5e",
+      "items": [
+        {
+          "type": "drive",
+          "time": "08:00",
+          "dur": 480,
+          "title": "Tifton, GA → Nashville",
+          "notes": "I-75 through Atlanta (leave early to beat the traffic), then I-24 from Chattanooga. Nashville is on Central Time: you gain an hour.",
+          "links": []
+        },
+        {
+          "type": "activity",
+          "time": "17:30",
+          "dur": 150,
+          "title": "Ryman Auditorium & Lower Broadway",
+          "notes": "First night in town: live music on Broadway, a block from the Ryman.",
+          "lat": 36.16125,
+          "lng": -86.7785,
+          "links": [{ "label": "Ryman", "url": "https://www.ryman.com" }]
+        },
+        {
+          "type": "hotel",
+          "title": "Nashville hotel",
+          "notes": "Two nights. Pick a place in the Stays tab.",
+          "lat": 36.16228,
+          "lng": -86.7743,
+          "links": [],
+          "noWiki": true
+        }
+      ]
+    },
+    {
+      "title": "Nashville",
+      "night": "Nashville, TN",
+      "color": "#8b5cf6",
+      "items": [
+        {
+          "type": "activity",
+          "time": "10:00",
+          "dur": 150,
+          "title": "Country Music Hall of Fame and Museum",
+          "notes": "",
+          "lat": 36.15817,
+          "lng": -86.77609,
+          "links": [{ "label": "Official site", "url": "https://www.countrymusichalloffame.org" }]
+        },
+        {
+          "type": "activity",
+          "time": "14:00",
+          "dur": 60,
+          "title": "The Parthenon, Centennial Park",
+          "notes": "Full-scale replica of the Athens Parthenon, with an art museum inside.",
+          "lat": 36.14972,
+          "lng": -86.81338,
+          "links": []
+        },
+        {
+          "type": "hotel",
+          "title": "Nashville hotel",
+          "notes": "Second night.",
+          "lat": 36.16228,
+          "lng": -86.7743,
+          "links": [],
+          "noWiki": true
+        }
+      ]
+    },
+    {
+      "title": "Nashville → Beech Mountain, NC",
+      "night": "Beech Mountain, NC",
+      "color": "#0ea5e9",
+      "items": [
+        {
+          "type": "drive",
+          "time": "08:00",
+          "dur": 390,
+          "title": "Nashville → Beech Mountain",
+          "notes": "I-40 east through Knoxville, then up into the mountains. Clocks go forward an hour (Eastern Time). The last stretch climbs steep roads: 4WD/AWD helps if it is icy. Try the Scenic back roads option in Along the way to compare.",
+          "links": []
+        },
+        {
+          "type": "hotel",
+          "title": "Beech Mountain cabin",
+          "notes": "Four nights, 2+ bedrooms. Compare options in the Stays tab.",
+          "lat": 36.20909,
+          "lng": -81.8818,
+          "links": [],
+          "noWiki": true
+        }
+      ]
+    },
+    {
+      "title": "Snowboarding at Beech Mountain",
+      "night": "Beech Mountain, NC",
+      "color": "#10b981",
+      "items": [
+        {
+          "type": "activity",
+          "time": "09:00",
+          "dur": 360,
+          "title": "Beech Mountain Resort",
+          "notes": "The favourite for snowboarding. Weekend lift tickets sell out: buy them online ahead.",
+          "lat": 36.19144,
+          "lng": -81.87812,
+          "must": true,
+          "links": [{ "label": "Beech Mountain Resort", "url": "https://www.beechmountainresort.com" }]
+        },
+        {
+          "type": "hotel",
+          "title": "Beech Mountain cabin",
+          "notes": "",
+          "lat": 36.20909,
+          "lng": -81.8818,
+          "links": [],
+          "noWiki": true
+        }
+      ]
+    },
+    {
+      "title": "Sugar Mountain day",
+      "night": "Beech Mountain, NC",
+      "color": "#ea580c",
+      "items": [
+        {
+          "type": "activity",
+          "time": "09:00",
+          "dur": 360,
+          "title": "Sugar Mountain Resort",
+          "notes": "Twenty minutes from Beech. Good for a change of slopes.",
+          "lat": 36.12735,
+          "lng": -81.86011,
+          "links": [{ "label": "Sugar Mountain", "url": "https://www.skisugar.com" }]
+        },
+        {
+          "type": "hotel",
+          "title": "Beech Mountain cabin",
+          "notes": "",
+          "lat": 36.20909,
+          "lng": -81.8818,
+          "links": [],
+          "noWiki": true
+        }
+      ]
+    },
+    {
+      "title": "Grandfather Mountain & Banner Elk",
+      "night": "Beech Mountain, NC",
+      "color": "#d946ef",
+      "items": [
+        {
+          "type": "activity",
+          "time": "10:00",
+          "dur": 180,
+          "title": "Grandfather Mountain",
+          "notes": "The Mile High Swinging Bridge. Winter opening depends on the weather: check the same morning.",
+          "lat": 36.09537,
+          "lng": -81.83431,
+          "links": [{ "label": "Official site", "url": "https://grandfather.com" }]
+        },
+        {
+          "type": "food",
+          "time": "18:30",
+          "dur": 90,
+          "title": "Dinner in Banner Elk",
+          "notes": "",
+          "lat": 36.16333,
+          "lng": -81.8719,
+          "links": [],
+          "noWiki": true
+        },
+        {
+          "type": "hotel",
+          "title": "Beech Mountain cabin",
+          "notes": "Last night.",
+          "lat": 36.20909,
+          "lng": -81.8818,
+          "links": [],
+          "noWiki": true
+        }
+      ]
+    },
+    {
+      "title": "Check out & head home",
+      "night": "",
+      "color": "#22c55e",
+      "items": [
+        {
+          "type": "info",
+          "title": "Check out",
+          "notes": "Add the drive home here once you know where you're heading.",
+          "links": []
+        }
+      ]
+    }
+  ],
+  "checklist": [
+    { "text": "Book the Beech Mountain cabin, Feb 4–8, 2+ bedrooms", "done": false, "link": "" },
+    { "text": "Book Nashville for Feb 2–3 (2 nights)", "done": false, "link": "" },
+    { "text": "Book the Tifton stop for Feb 1", "done": false, "link": "" },
+    { "text": "Buy lift tickets online for Beech (Feb 5) and Sugar (Feb 6)", "done": false, "link": "" },
+    { "text": "4WD/AWD or snow chains for the mountain roads", "done": false, "link": "" },
+    { "text": "Check road conditions on DriveNC before the mountain drive", "done": false, "link": "https://drivenc.gov" }
+  ],
+  "suggestions": []
+}

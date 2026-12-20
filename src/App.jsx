@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ListChecks, CalendarRange, Sparkles, Bot } from 'lucide-react'
+import { ListChecks, CalendarRange, Sparkles, Bot, Route, BedDouble } from 'lucide-react'
 import { useUI, useTrip, useRoutes, activeTrip } from './store'
 import { connectAgent, useAgentChat } from './agent/socket'
 import { startStorageSync } from './lib/storageSync'
@@ -14,6 +14,8 @@ import ItineraryPanel from './components/ItineraryPanel'
 import MapPanel from './components/MapPanel'
 import Checklist from './components/Checklist'
 import Suggestions from './components/Suggestions'
+import AlongRoute from './components/AlongRoute'
+import Stays from './components/Stays'
 import ItemEditor from './components/ItemEditor'
 import ItemDetail from './components/ItemDetail'
 import DayEditor from './components/DayEditor'
@@ -41,7 +43,7 @@ export default function App() {
 
   /* leaving/switching trip: reset per-trip UI + published road distances */
   useEffect(() => {
-    useRoutes.setState({ byDay: {} })
+    useRoutes.setState({ byDay: {}, minByDay: {}, lines: {} })
     useUI.setState({ tab: 'itinerary', mapFilter: null, detail: null, editor: null, dayEditor: null, picking: false, sheet: 'half', sheetBeforePick: null })
     useAgentChat.getState().newChat()
   }, [activeId])
@@ -115,7 +117,7 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKey)
   }, [setPicking, closeEditor, closeDayEditor, setChatOpen])
 
-  const leftTab = ['checklist', 'suggestions'].includes(tab) ? tab : 'itinerary'
+  const leftTab = ['checklist', 'suggestions', 'along', 'stays'].includes(tab) ? tab : 'itinerary'
 
   if (!activeId) return <Dashboard />
 
@@ -136,14 +138,18 @@ export default function App() {
         {isDesktop && (
           <section className="relative z-[540] hidden min-w-0 flex-1 lg:pointer-events-auto lg:absolute lg:bottom-3 lg:left-3 lg:top-3 lg:flex lg:w-[calc(var(--left-w)-12px)] lg:flex-none lg:overflow-hidden lg:rounded-3xl lg:border lg:border-ink-200 lg:shadow-2xl flex-col bg-ink-50">
             {/* desktop tabs */}
-            <nav className="hidden items-center gap-1 border-b border-ink-200 bg-white px-4 pt-2 lg:flex">
+            <nav className="no-scrollbar hidden items-center gap-0.5 overflow-x-auto border-b border-ink-200 bg-white px-3 pt-2 lg:flex">
               <TabBtn active={leftTab === 'itinerary'} onClick={() => setTab('itinerary')} Icon={CalendarRange} label={t('app.tabItinerary')} />
+              <TabBtn active={leftTab === 'along'} onClick={() => setTab('along')} Icon={Route} label={t('app.tabAlong')} />
+              <TabBtn active={leftTab === 'stays'} onClick={() => setTab('stays')} Icon={BedDouble} label={t('app.tabStays')} />
               <TabBtn active={leftTab === 'suggestions'} onClick={() => setTab('suggestions')} Icon={Sparkles} label={t('app.tabSuggestions')} />
               <TabBtn active={leftTab === 'checklist'} onClick={() => setTab('checklist')} Icon={ListChecks} label={t('app.tabChecklist')} />
             </nav>
 
             <div className="nice-scroll min-h-0 flex-1 overflow-y-auto px-3 pb-8 pt-4 sm:px-4">
               {leftTab === 'itinerary' && <ItineraryPanel />}
+              {leftTab === 'along' && <AlongRoute />}
+              {leftTab === 'stays' && <Stays />}
               {leftTab === 'suggestions' && <Suggestions />}
               {leftTab === 'checklist' && <Checklist />}
             </div>
@@ -185,6 +191,8 @@ export default function App() {
             }
           >
             {leftTab === 'itinerary' && <ItineraryPanel />}
+            {leftTab === 'along' && <AlongRoute />}
+            {leftTab === 'stays' && <Stays />}
             {leftTab === 'suggestions' && <Suggestions />}
             {leftTab === 'checklist' && <Checklist />}
           </BottomSheet>
@@ -270,7 +278,7 @@ function TabBtn({ active, onClick, Icon, label }) {
   return (
     <button
       onClick={onClick}
-      className={`flex items-center gap-2 rounded-t-xl border-b-2 px-4 py-2.5 text-sm font-semibold transition-colors ${
+      className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-t-xl border-b-2 px-3 py-2.5 text-sm font-semibold transition-colors ${
         active ? 'border-brand-500 text-brand-600' : 'border-transparent text-ink-500 hover:text-ink-700'
       }`}
     >

@@ -1,4 +1,5 @@
 import i18n from '../i18n'
+import { simplifyLine, overpass } from './corridor'
 /* Geo helpers: distances, optimal insertion of a stop, free road routing (OSRM) */
 
 export function haversineKm([lat1, lng1], [lat2, lng2]) {
@@ -179,9 +180,116 @@ export async function fetchDirections(a, b) {
   }
 }
 
+/* ---------- overnight towns (OpenStreetMap, free) ---------- */
+
+/* A real place to sleep near a point on the route: the town or city within
+   ~25 km that best balances size (more motels) against the detour, from
+   OpenStreetMap; if none, whatever Nominatim calls the spot. Returns
+   { name: "Ocala, FL", lat, lng } or null. */
+export async function reverseTown(lat, lng) {
+  let best = null
+  try {
+    const q = `[out:json][timeout:20];node(around:25000,${lat},${lng})["place"~"^(city|town)$"]["name"];out tags center 40;`
+    const data = await overpass(q, { timeoutMs: 20_000, staggerMs: 3000 })
+    for (const el of data?.elements ?? []) {
+      const pop = parseInt(String(el.tags.population ?? '').replace(/[^0-9]/g, ''), 10) || (el.tags.place === 'city' ? 50_000 : 5000)
+      const km = haversineKm([lat, lng], [el.lat, el.lon])
+      const score = Math.log10(pop) - km / 8
+      if (!best || score > best.score) best = { score, name: el.tags.name, lat: el.lat, lng: el.lon }
+    }
+  } catch { /* Overpass busy: fall back to Nominatim below */ }
+  try {
+    const at = best ?? { lat, lng }
+    const r = await fetch(
+      `https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=${best ? 5 : 14}&addressdetails=1&accept-language=${i18n.language}&lat=${at.lat}&lon=${at.lng}`,
+    )
+    const d = r.ok ? await r.json() : {}
+    const a = d.address ?? {}
+    const region = (a['ISO3166-2-lvl4'] ?? '').split('-')[1] || a.state
+    const town = best?.name || a.city || a.town || a.village || a.hamlet || a.municipality || a.county
+    if (!town) return null
+    return { name: region ? `${town}, ${region}` : town, lat: +(+at.lat).toFixed(5), lng: +(+at.lng).toFixed(5) }
+  } catch {
+    return best ? { name: best.name, lat: +best.lat.toFixed(5), lng: +best.lng.toFixed(5) } : null
+  }
+}
+
+/* ---------- main roads of a route ("I 75 → I 24") ---------- */
+
+/* steps/maneuvers → the few roads that carry most of the distance, in the
+   order you drive them */
+function mainRoads(parts) {
+  const byName = new Map()
+  let order = 0
+  for (const part of parts) {
+    /* "I 24; I 40": concurrent routes, keep the first */
+    const name = part.name?.split(';')[0].trim()
+    const km = part.km
+    if (!name) continue
+    const cur = byName.get(name) ?? { name, km: 0, order: order++ }
+    cur.km += km
+    byName.set(name, cur)
+  }
+  const total = [...byName.values()].reduce((s, r) => s + r.km, 0)
+  return [...byName.values()]
+    .filter((r) => r.km >= Math.max(3, total * 0.08))
+    .sort((a, b) => b.km - a.km)
+    .slice(0, 4)
+    .sort((a, b) => a.order - b.order)
+    .map((r) => r.name)
+}
+
+/* drop points that bend the line by < 15 m and round to ~1 m: a long
+   interstate leg shrinks ~10×, so the localStorage cache keeps more routes */
+const thin = (line) => simplifyLine(line, 0.015).map(([a, b]) => [+a.toFixed(5), +b.toFixed(5)])
+
+/* Valhalla encodes shapes with 6-digit precision */
+function decodePolyline6(str) {
+  const out = []
+  let i = 0, lat = 0, lng = 0
+  while (i < str.length) {
+    for (const which of [0, 1]) {
+      let b, shift = 0, result = 0
+      do { b = str.charCodeAt(i++) - 63; result |= (b & 0x1f) << shift; shift += 5 } while (b >= 0x20)
+      const d = result & 1 ? ~(result >> 1) : result >> 1
+      if (which === 0) lat += d
+      else lng += d
+    }
+    out.push([lat / 1e6, lng / 1e6])
+  }
+  return out
+}
+
+/* Scenic routing on the FOSSGIS Valhalla server (free, no key): the same
+   engine TREK uses, told to avoid motorways and tolls where it reasonably
+   can. Seasonal closures (snow, ice) are NOT known to it. */
+async function valhallaScenic(coords) {
+  const body = {
+    locations: coords.map(([lat, lng]) => ({ lat, lon: lng })),
+    costing: 'auto',
+    costing_options: { auto: { use_highways: 0.1, use_tolls: 0.2 } },
+    directions_type: 'maneuvers',
+    units: 'kilometers',
+  }
+  const r = await fetch(`https://valhalla1.openstreetmap.de/route?json=${encodeURIComponent(JSON.stringify(body))}`)
+  if (!r.ok) return null
+  const data = await r.json()
+  const legs = data?.trip?.legs
+  if (!legs?.length) return null
+  const latlngs = legs.flatMap((l) => decodePolyline6(l.shape))
+  const parts = legs.flatMap((l) => (l.maneuvers ?? []).map((m) => ({ name: m.street_names?.[0], km: m.length ?? 0 })))
+  return {
+    latlngs: thin(latlngs),
+    km: data.trip.summary.length,
+    min: data.trip.summary.time / 60,
+    via: mainRoads(parts),
+    engine: 'valhalla',
+  }
+}
+
 /* ---------- free road routing via the public OSRM demo server ---------- */
 
-const OSRM_CACHE_KEY = 'osrm.v2'
+const OSRM_CACHE_KEY = 'osrm.v4'
 let memCache = null
 function loadCache() {
   if (!memCache) {
@@ -208,30 +316,47 @@ const OSRM_BASES = {
 
 /**
  * Road-following route through the given [lat,lng] waypoints.
- * Returns { latlngs, km, min } or null on failure (caller falls back to straight lines).
+ * Returns { latlngs, km, min, via } or null on failure (caller falls back to straight lines).
+ * `style` 'scenic' (driving only) prefers back roads via Valhalla and falls
+ * back to the fastest OSRM route if Valhalla doesn't answer (then `scenicFallback`).
  * Cached in localStorage; requests are queued to be gentle with the demo servers.
  */
-export function fetchRoadRoute(coords, profile = 'driving') {
+export function fetchRoadRoute(coords, profile = 'driving', style = 'fastest') {
   if (coords.length < 2) return Promise.resolve(null)
-  const key = `${profile === 'foot' ? 'f:' : ''}` + coords.map((c) => `${c[0].toFixed(4)},${c[1].toFixed(4)}`).join(';')
+  const scenic = style === 'scenic' && profile === 'driving'
+  const key = `${profile === 'foot' ? 'f:' : ''}${scenic ? 's:' : ''}` + coords.map((c) => `${c[0].toFixed(4)},${c[1].toFixed(4)}`).join(';')
   const cache = loadCache()
   if (cache[key]) return Promise.resolve(cache[key])
 
   const run = async () => {
+    if (scenic) {
+      const v = await valhallaScenic(coords).catch(() => null)
+      if (v) {
+        cache[key] = v
+        saveCache()
+        return v
+      }
+    }
     const path = coords.map(([lat, lng]) => `${lng},${lat}`).join(';')
-    const url = `${OSRM_BASES[profile] ?? OSRM_BASES.driving}/${path}?overview=full&geometries=geojson&steps=false`
+    const url = `${OSRM_BASES[profile] ?? OSRM_BASES.driving}/${path}?overview=full&geometries=geojson&steps=true`
     const r = await fetch(url)
     if (!r.ok) return null
     const data = await r.json()
     const route = data?.routes?.[0]
     if (!route?.geometry?.coordinates) return null
+    const parts = (route.legs ?? []).flatMap((l) => (l.steps ?? []).map((s) => ({ name: s.ref || s.name, km: s.distance / 1000 })))
     const result = {
-      latlngs: route.geometry.coordinates.map(([lng, lat]) => [lat, lng]),
+      latlngs: thin(route.geometry.coordinates.map(([lng, lat]) => [lat, lng])),
       km: route.distance / 1000,
       min: route.duration / 60,
+      via: mainRoads(parts),
+      ...(scenic ? { scenicFallback: true } : {}),
     }
-    cache[key] = result
-    saveCache()
+    /* a failed scenic try is not cached: Valhalla may answer next time */
+    if (!scenic) {
+      cache[key] = result
+      saveCache()
+    }
     return result
   }
 

@@ -12,6 +12,7 @@ import { createAgent, CODEX_BIN } from './agent.mjs'
 import { createAuth } from './auth.mjs'
 import { createMcpHandler } from './mcp-http.mjs'
 import { createStorage } from './storage.mjs'
+import { searchHotels } from './booking.mjs'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const PORT = Number(process.env.AGENT_PORT || 5200)
@@ -51,6 +52,20 @@ const http = createServer(async (req, res) => {
   if (await storage.handle(req, res)) return
   if (req.url === '/mcp') {
     mcpHandler?.(req, res)
+    return
+  }
+  /* live Booking.com search for the Stays panel (same headless-Chrome
+     search Ulisse uses; free, runs on this machine). Local requests only. */
+  if (req.method === 'GET' && req.url.startsWith('/api/stays/booking')) {
+    const q = Object.fromEntries(new URL(req.url, 'http://localhost').searchParams)
+    try {
+      const result = await searchHotels(q)
+      res.writeHead(200, { 'content-type': 'application/json' })
+      res.end(JSON.stringify(result))
+    } catch (e) {
+      res.writeHead(400, { 'content-type': 'application/json' })
+      res.end(JSON.stringify({ error: String(e?.message ?? e) }))
+    }
     return
   }
   if (req.url === '/health') {

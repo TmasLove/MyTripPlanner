@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { MapContainer, TileLayer, Marker, Popup, Polyline, useMap, useMapEvents } from 'react-leaflet'
+import { TILE_URL, TILE_ATTRIBUTION, TILE_MAX_ZOOM } from '../lib/tiles'
 import L from 'leaflet'
 import {
   Maximize2, Search, X, Navigation, ArrowUpDown, Crosshair, Loader2, ChevronDown, Plus,
@@ -11,6 +12,7 @@ import { fmtDur, fmtKm, fmtMoney, gmapsUrl } from '../lib/utils'
 import { fetchRoadRoute, searchPlaces, fetchDirections, bestInsertion, haversineKm } from '../lib/geo'
 import { MODE_META } from './typeMeta'
 import { PoiMarkers, PoiControl } from './PoiLayer'
+import { CorridorMarkers } from './CorridorLayer'
 
 const WORLD_CENTER = [30, 10] // neutral fallback: no stops and no destination yet
 
@@ -118,28 +120,43 @@ export default function MapPanel() {
   const ROAD_MODES = { car: 'driving', bus: 'driving', walk: 'foot' }
 
   /* fetch real geometry per leg (cached per pair+profile); publish day km */
-  const legSignature = useMemo(() => JSON.stringify(legs.map((l) => [l.from, l.to, l.mode])), [legs])
+  const routeStyle = trip.routeStyle ?? 'fastest'
+  const legSignature = useMemo(() => JSON.stringify([routeStyle, legs.map((l) => [l.from, l.to, l.mode, l.dayId])]), [legs, routeStyle])
   useEffect(() => {
     let dead = false
     setRoads({})
     const kmByLeg = {}
+    const roadByLeg = {}
     const publish = () => {
       const byDay = {}
+      const minByDay = {}
+      const lines = {}
       for (const l of legs) {
         const km = kmByLeg[l.id] ?? haversineKm(l.from, l.to) * (ROAD_MODES[l.mode] ? 1.25 : 1)
         byDay[l.dayId] = (byDay[l.dayId] ?? 0) + km
+        const road = roadByLeg[l.id]
+        if (ROAD_MODES[l.mode] === 'driving') {
+          /* ~70 km/h when the router hasn't answered yet */
+          minByDay[l.dayId] = (minByDay[l.dayId] ?? 0) + (road?.min ?? (km / 70) * 60)
+        }
+        lines[l.id] = {
+          dayId: l.dayId, mode: l.mode, fromTitle: l.fromTitle, toTitle: l.toTitle, toId: l.toId, from: l.from, to: l.to,
+          latlngs: road?.latlngs ?? [l.from, l.to], km, min: road?.min ?? null, via: road?.via ?? [],
+          real: !!road, scenicFallback: !!road?.scenicFallback,
+        }
       }
-      useRoutes.setState({ byDay })
+      useRoutes.setState({ byDay, minByDay, lines })
     }
     publish()
     ;(async () => {
       for (const l of legs) {
         const profile = ROAD_MODES[l.mode]
         if (!profile) continue
-        const road = await fetchRoadRoute([l.from, l.to], profile)
+        const road = await fetchRoadRoute([l.from, l.to], profile, routeStyle)
         if (dead) return
         if (road) {
           kmByLeg[l.id] = road.km
+          roadByLeg[l.id] = road
           setRoads((r) => ({ ...r, [l.id]: road }))
           publish()
         }
@@ -168,12 +185,7 @@ export default function MapPanel() {
         zoomControl={false}
         className="h-full w-full"
       >
-        <TileLayer
-          url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
-          subdomains="abcd"
-          maxZoom={19}
-        />
+        <TileLayer url={TILE_URL} attribution={TILE_ATTRIBUTION} maxZoom={TILE_MAX_ZOOM} />
         <MapAutosize />
         <MapRef mapRef={mapRef} />
         {/* empty trip with a chosen destination: stay centered there (also
@@ -252,6 +264,7 @@ export default function MapPanel() {
         })}
 
         <PoiMarkers />
+        <CorridorMarkers />
 
         {layers.map(({ day, dayIndex, points }) => (
           <div key={day.id}>
@@ -344,6 +357,11 @@ function LegPopup({ leg, road, color }) {
         {road?.min ? <span className="font-semibold text-ink-500"> · ~{fmtMin(road.min, t)}</span> : null}
         {!road && <span className="font-medium text-ink-400"> {t('map.leg.straightLine')}</span>}
       </div>
+      {road?.via?.length > 0 && (
+        <div className="mt-1 text-[11px] font-semibold leading-snug text-ink-500">
+          {t('along.via', { roads: road.via.join(' → ') })}
+        </div>
+      )}
       <button
         onClick={() => {
           setFocusItem(leg.driveId ?? leg.toId, color)

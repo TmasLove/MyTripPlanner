@@ -135,3 +135,17 @@ body {
 /* date & time inputs: keep native but tidy */
 input[type='date']::-webkit-calendar-picker-indicator,
 input[type='time']::-webkit-calendar-picker-indicator { opacity: .5; cursor: pointer; }
+
+/* ---------- road-trip extras: scenic stops and stay price pins ---------- */
+.scenic-pin { width: 22px; height: 22px; outline: 2px solid rgb(255 255 255 / 0.6); }
+.stay-pin {
+  transform: translate(-50%, -100%);
+  white-space: nowrap;
+  padding: 3px 8px;
+  border-radius: 9999px;
+  background: #6d28d9;
+  color: #fff;
+  font: 800 11.5px/1.3 var(--font-display);
+  border: 2px solid #fff;
+  box-shadow: 0 2px 8px rgb(15 23 42 / 0.35);
+}

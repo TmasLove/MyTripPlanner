@@ -2,6 +2,7 @@ import { create } from 'zustand'
 import { persist, createJSONStorage } from 'zustand/middleware'
 import seedIt from './data/seed.it.json'
 import seedEn from './data/seed.en.json'
+import seedBeech from './data/seed.beech.en.json'
 import { normalizeTrip, uid, DAY_COLORS } from './lib/utils'
 /* i18n is initialized before this module (see main.jsx import order):
    defaults below are evaluated lazily, but the seed language is read here */
@@ -9,6 +10,8 @@ import i18n from './i18n'
 
 const seedData = i18n.language === 'it' ? seedIt : seedEn
 const seed = () => normalizeTrip(structuredClone(seedData))
+/* the sample road trip: Miami → Nashville → Beech Mountain */
+const seedRoadTrip = () => normalizeTrip(structuredClone(seedBeech))
 
 const blankTrip = (title, phase = 'active') =>
   normalizeTrip({
@@ -31,7 +34,7 @@ const upd = (s, fn) => ({ trips: s.trips.map((t) => (t.id === s.activeId ? fn(t)
 export const useTrip = create(
   persist(
     (set) => ({
-      trips: [seed()],
+      trips: [seedRoadTrip(), seed()],
       activeId: null,
 
       /* ---------- trips (dashboard) ---------- */
@@ -77,6 +80,75 @@ export const useTrip = create(
       setCar: (patch) => set((s) => upd(s, (t) => ({ ...t, car: { ...t.car, ...patch } }))),
       setCurrency: (currency) => set((s) => upd(s, (t) => ({ ...t, currency }))),
       setCenter: (center) => set((s) => upd(s, (t) => ({ ...t, center }))),
+      setRouteStyle: (routeStyle) => set((s) => upd(s, (t) => ({ ...t, routeStyle }))),
+      setMaxDriveH: (maxDriveH) => set((s) => upd(s, (t) => ({ ...t, maxDriveH }))),
+      setParty: (patch) => set((s) => upd(s, (t) => ({ ...t, party: { ...t.party, ...patch } }))),
+
+      /* split a too-long driving day at an overnight stop: the day keeps
+         everything before the leg's drive, then drives to the overnight town
+         and sleeps there; a new day picks up from the town. Following days
+         shift by one date, which is the truth of a slower trip. */
+      splitDayForOvernight: (dayId, toItemId, stop) =>
+        set((s) => upd(s, (t) => {
+          const i = t.days.findIndex((d) => d.id === dayId)
+          if (i < 0) return t
+          const day = t.days[i]
+          const j = day.items.findIndex((it) => it.id === toItemId)
+          if (j < 0) return t
+          let cut = j
+          while (cut > 0 && day.items[cut - 1].type === 'drive') cut--
+          const before = day.items.slice(0, cut)
+          const drives = day.items.slice(cut, j)
+          const after = day.items.slice(j)
+          const toTitle = day.items[j].title
+          const lastStop = [...before].reverse().find((it) => it.lat != null)
+          /* "Miami → Tifton, GA" becomes "Miami → Ocala, FL" and "Ocala, FL → Tifton, GA" */
+          const swapDest = (title) => (title?.includes('→') ? title.replace(/→[^→]*$/, `→ ${stop.town}`) : null)
+          const swapOrigin = (title) => (title?.includes('→') ? title.replace(/^[^→]*→/, `${stop.town} →`) : null)
+          const firstHalf = drives.map((d) => ({
+            ...d, id: uid(),
+            title: swapDest(d.title) ?? `${lastStop?.title ?? d.title} → ${stop.town}`,
+            dur: stop.firstMin ?? Math.round(d.dur / 2),
+          }))
+          const secondHalf = drives.map((d) => ({
+            ...d,
+            title: swapOrigin(d.title) ?? `${stop.town} → ${toTitle}`,
+            dur: stop.secondMin ?? Math.max(0, d.dur - Math.round(d.dur / 2)),
+            time: '',
+          }))
+          const hotel = {
+            id: uid(), type: 'hotel', time: '', dur: 0, title: stop.title ?? stop.town, notes: stop.notes ?? '',
+            links: [], must: false, done: false, lat: stop.lat, lng: stop.lng, imgs: [], noWiki: true, sug: null, price: 0,
+            category: 'hotel',
+          }
+          const next = {
+            id: uid(),
+            title: `${stop.town} → ${day.night || toTitle}`,
+            night: day.night,
+            color: DAY_COLORS[(i + 1) % DAY_COLORS.length],
+            items: [...secondHalf, ...after],
+          }
+          const days = [...t.days]
+          days.splice(i, 1, { ...day, title: swapDest(day.title) ?? day.title, night: stop.town, items: [...before, ...firstHalf, hotel] }, next)
+          return { ...t, days }
+        })),
+
+      /* book a stay for a run of nights: each night's hotel item carries the
+         nightly price (that is how the budget counts hotels) */
+      setStay: (dayIds, hotel) =>
+        set((s) => upd(s, (t) => ({
+          ...t,
+          days: t.days.map((d) => {
+            if (!dayIds.includes(d.id)) return d
+            const idx = d.items.findIndex((it) => it.type === 'hotel')
+            const base = idx >= 0 ? d.items[idx] : { id: uid(), type: 'hotel', time: '', dur: 0, must: false, done: false, imgs: [], noWiki: true, sug: null, category: 'hotel' }
+            const item = { ...base, title: hotel.name, notes: hotel.notes ?? base.notes ?? '', price: hotel.pricePerNight ?? 0, lat: hotel.lat ?? base.lat ?? null, lng: hotel.lng ?? base.lng ?? null, links: hotel.url ? [{ label: hotel.source ?? 'Link', url: hotel.url }] : base.links ?? [] }
+            const items = [...d.items]
+            if (idx >= 0) items[idx] = item
+            else items.push(item)
+            return { ...d, items }
+          }),
+        }))),
 
       /* ---------- days ---------- */
       addDay: (data) =>
@@ -263,7 +335,9 @@ export const useTrip = create(
 )
 
 /* road distances published by the map (dayId -> km, from OSRM) */
-export const useRoutes = create(() => ({ byDay: {} }))
+/* also per-day drive minutes and every leg's real geometry (dayId, latlngs,
+   km, min, via) — the along-the-way search runs on these lines */
+export const useRoutes = create(() => ({ byDay: {}, minByDay: {}, lines: {} }))
 
 /* ---------- ephemeral UI state (not persisted) ---------- */
 const isMobile = () => window.innerWidth < 1024
