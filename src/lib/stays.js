@@ -11,6 +11,12 @@
 import { haversineKm } from './geo'
 import { dayDate, isoDate, fmtMoney, fmtKm } from './utils'
 
+/* a hosted build has no local server: VITE_STAYS_API points it at a
+   server/stays-server.mjs somewhere, and without one the live search hides */
+const STAYS_API = (import.meta.env.VITE_STAYS_API ?? '').replace(/\/+$/, '')
+export const HOSTED = import.meta.env.VITE_DEMO === '1'
+export const LIVE_STAYS = !HOSTED || STAYS_API !== ''
+
 const norm = (s) => (s ?? '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
 
 /**
@@ -136,7 +142,7 @@ export async function searchBookingLive(g, party, currency = 'USD') {
     currency,
     max_results: '10',
   })
-  const r = await fetch(`/api/stays/booking?${qs}`)
+  const r = await fetch(`${STAYS_API}/api/stays/booking?${qs}`)
   if (!r.ok) throw new Error(r.status === 404 ? 'NO_SERVER' : `HTTP ${r.status}`)
   const data = await r.json()
   for (const p of data.properties ?? []) {
@@ -160,7 +166,7 @@ export async function searchRentalsLive(g, party, currency = 'USD') {
     bedrooms: String(party.bedrooms),
     currency,
   })
-  const r = await fetch(`/api/stays/rentals?${qs}`)
+  const r = await fetch(`${STAYS_API}/api/stays/rentals?${qs}`)
   if (!r.ok) throw new Error(r.status === 404 ? 'NO_SERVER' : `HTTP ${r.status}`)
   const data = await r.json()
   for (const p of data.properties ?? []) p.distKm = distFrom(g, p)

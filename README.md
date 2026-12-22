@@ -239,6 +239,7 @@ server/
   tools.mjs                shared tool definitions (SDK + MCP)
   booking.mjs              live Booking.com accommodation search (headless Chrome)
   rentals.mjs              live Vacasa and Vrbo-via-Holidu search (headless Chrome)
+  stays-server.mjs         search-only server for a public copy (live prices for the hosted build; see docs/live-prices.md)
   places.mjs               live Google Maps restaurant search (headless Chrome)
   chrome.mjs               shared headless-browser infrastructure
   prompts/<lang>/          persona, interview and planning rules, per language

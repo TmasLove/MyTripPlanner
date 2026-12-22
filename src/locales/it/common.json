@@ -735,6 +735,7 @@
     "refresh": "Cerca di nuovo",
     "liveLoading": "Controllo Booking.com, Vacasa e case Vrbo per queste date… (circa 20 secondi)",
     "liveOffline": "I prezzi live richiedono il server locale: avvia l’app con “Start MyTripPlanner” (o npm start).",
+    "liveHostedOffline": "I prezzi live non sono disponibili adesso. Usa i pulsanti qui sopra.",
     "liveError": "La ricerca live non ha risposto. Usa i pulsanti qui sopra.",
     "liveFallback": "La ricerca live non è riuscita a leggere i siti stavolta.",
     "liveNone": "Niente disponibile per queste date.",
@@ -758,7 +759,7 @@
     "osmNone": "OpenStreetMap non ha alloggi con un nome qui.",
     "use": "Usa",
     "usedToast": "{{name}} impostato per {{n}} notte/i",
-    "credit": "Prezzi e punteggi vengono da Booking.com, letti live su questo computer. Alloggi nei dintorni: © contributori OpenStreetMap. Airbnb e Vrbo non hanno API gratuite, quindi si aprono come ricerche precompilate.",
+    "credit": "Prezzi e punteggi live da Booking.com, Vacasa e Holidu (case Vrbo). Luoghi vicini: © OpenStreetMap contributors. Airbnb e Google Hotels si aprono come ricerche precompilate.",
     "kinds": {
       "hotel": "Hotel",
       "motel": "Motel",

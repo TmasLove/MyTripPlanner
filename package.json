@@ -16,6 +16,7 @@
     "dev": "concurrently -k -n web,agent -c cyan,magenta \"vite\" \"node server/index.mjs\"",
     "dev:web": "vite",
     "agent-server": "node server/index.mjs",
+    "stays-server": "node server/stays-server.mjs",
     "build": "vite build",
     "preview": "vite preview",
     "start": "npm run build && node server/index.mjs",
