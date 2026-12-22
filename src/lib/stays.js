@@ -9,14 +9,14 @@
    Stay sites have no free API: nothing here scrapes Airbnb or Vrbo itself. */
 
 import { haversineKm } from './geo'
+import { NO_SERVER } from './hosted'
 import { vacasaUrl, holiduUrl } from './staySites'
 import { dayDate, isoDate, fmtMoney, fmtKm } from './utils'
 
 /* a hosted build has no local server: VITE_STAYS_API points it at a
    server/stays-server.mjs somewhere, and without one the live search hides */
 const STAYS_API = (import.meta.env.VITE_STAYS_API ?? '').replace(/\/+$/, '')
-export const HOSTED = import.meta.env.VITE_DEMO === '1'
-export const LIVE_STAYS = !HOSTED || STAYS_API !== ''
+export const LIVE_STAYS = !NO_SERVER || STAYS_API !== ''
 
 const norm = (s) => (s ?? '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
 
@@ -135,6 +135,27 @@ export function stayLinks(g, party, currency = 'USD') {
 function fmtShort(iso) {
   const d = new Date(`${iso}T12:00:00`)
   return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+}
+
+/* ---------- embedded map (Stay22) ---------- */
+
+/* a free affiliate map with Booking.com, Vrbo and Expedia prices for the
+   exact dates, loaded in the visitor's own browser. It needs a (free)
+   account id: https://hub.stay22.com. No id, no map. */
+const STAY22_AID = import.meta.env.VITE_STAY22_AID ?? ''
+
+export function stayMapUrl(g, party, currency = 'USD', lang = 'en') {
+  if (!STAY22_AID || g.lat == null || !g.checkin || !g.checkout) return null
+  return 'https://www.stay22.com/embed/gm?' + new URLSearchParams({
+    aid: STAY22_AID,
+    lat: String(g.lat), lng: String(g.lng),
+    checkin: g.checkin, checkout: g.checkout,
+    adults: String(party.guests), bedrooms: String(party.bedrooms),
+    currency, ljs: lang.slice(0, 2), zoom: '13',
+    ...(party.maxNight ? { max: String(party.maxNight), priceper: 'nightly' } : {}),
+    /* Stay22 filters on 0-5, the app on 0-10 */
+    ...(party.minScore ? { minguestrating: String(party.minScore / 2) } : {}),
+  })
 }
 
 /* ---------- live Booking.com through the local server ---------- */

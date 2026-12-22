@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { ListChecks, CalendarRange, Sparkles, Bot, Route, BedDouble } from 'lucide-react'
 import { useUI, useTrip, useRoutes, activeTrip } from './store'
 import { connectAgent, useAgentChat } from './agent/socket'
+import { HOSTED, NO_SERVER } from './lib/hosted'
 import { startStorageSync } from './lib/storageSync'
 import { useIsDesktop, useVisualViewport } from './lib/useViewport'
 import BottomSheet from './components/mobile/BottomSheet'
@@ -49,12 +50,13 @@ export default function App() {
   }, [activeId])
 
   /* agent bridge: keep the WebSocket to the local agent server alive */
-  const chatOpen = useAgentChat((s) => s.open)
+  /* the hosted copy has no agent behind it, so no chat either */
+  const chatOpen = useAgentChat((s) => s.open) && !HOSTED
   const setChatOpen = useAgentChat((s) => s.setOpen)
   const thinking = useAgentChat((s) => s.thinking)
   const pendingQuestion = useAgentChat((s) => s.pendingQuestion)
-  /* demo builds have no local server: no storage sync, scripted agent */
-  useEffect(() => { connectAgent(); if (import.meta.env.VITE_DEMO !== '1') startStorageSync() }, [])
+  /* no local server in demo and hosted builds: no storage sync (and the demo's agent is scripted) */
+  useEffect(() => { if (!HOSTED) connectAgent(); if (!NO_SERVER) startStorageSync() }, [])
 
   useEffect(() => {
     document.title = activeId && tripTitle ? `${tripTitle} — ${APP_NAME}` : APP_NAME
@@ -66,6 +68,8 @@ export default function App() {
   const sheet = useUI((s) => s.sheet)
   const setSheet = useUI((s) => s.setSheet)
   const phase = useTrip((s) => activeTrip(s)?.phase)
+  /* suggestions come from the agent: without one, only trips that have some show the tab */
+  const showIdeas = useTrip((s) => !HOSTED || !!activeTrip(s)?.suggestions?.length)
   const plannerShown = !!activeId && phase !== 'interview'
   /* static offset every floating element uses to clear the sheet's peek */
   useEffect(() => {
@@ -142,7 +146,7 @@ export default function App() {
               <TabBtn active={leftTab === 'itinerary'} onClick={() => setTab('itinerary')} Icon={CalendarRange} label={t('app.tabItinerary')} />
               <TabBtn active={leftTab === 'along'} onClick={() => setTab('along')} Icon={Route} label={t('app.tabAlong')} />
               <TabBtn active={leftTab === 'stays'} onClick={() => setTab('stays')} Icon={BedDouble} label={t('app.tabStays')} />
-              <TabBtn active={leftTab === 'suggestions'} onClick={() => setTab('suggestions')} Icon={Sparkles} label={t('app.tabSuggestions')} />
+              {showIdeas && <TabBtn active={leftTab === 'suggestions'} onClick={() => setTab('suggestions')} Icon={Sparkles} label={t('app.tabSuggestions')} />}
               <TabBtn active={leftTab === 'checklist'} onClick={() => setTab('checklist')} Icon={ListChecks} label={t('app.tabChecklist')} />
             </nav>
 
@@ -171,7 +175,7 @@ export default function App() {
             onSnapChange={setSheet}
             header={<SheetHeader />}
             accessory={
-              !chatOpen && (
+              !HOSTED && !chatOpen && (
                 <button
                   onClick={() => setChatOpen(true)}
                   aria-label={t('header.aiAssistant')}

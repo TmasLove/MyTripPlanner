@@ -4,6 +4,7 @@
 import { useTranslation } from 'react-i18next'
 import { CalendarRange, Sparkles, ListChecks, Route, BedDouble } from 'lucide-react'
 import { useTrip, useUI, activeTrip } from '../../store'
+import { HOSTED } from '../../lib/hosted'
 import { dayDate, fmtDate } from '../../lib/utils'
 
 const SEGMENTS = [
@@ -22,6 +23,8 @@ export default function SheetHeader() {
   const setSheet = useUI((s) => s.setSheet)
   const trip = useTrip((s) => activeTrip(s))
 
+  const segments = SEGMENTS.filter(([key]) => key !== 'suggestions' || !HOSTED || trip?.suggestions?.length)
+
   const leftTab = ['checklist', 'suggestions', 'along', 'stays'].includes(tab) ? tab : 'itinerary'
 
   /* the day worth showing at a glance: first with undone stops, else day 1 */
@@ -31,8 +34,8 @@ export default function SheetHeader() {
 
   return (
     <div className="px-3 pb-2 pt-1.5">
-      <div className="grid grid-cols-5 gap-1 rounded-xl bg-ink-200/60 p-1">
-        {SEGMENTS.map(([key, Icon, label]) => (
+      <div className={`grid gap-1 ${segments.length === 5 ? 'grid-cols-5' : 'grid-cols-4'} rounded-xl bg-ink-200/60 p-1`}>
+        {segments.map(([key, Icon, label]) => (
           <button
             key={key}
             onClick={() => {

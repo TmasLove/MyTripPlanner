@@ -81,15 +81,25 @@
     "eur_l": "€ / litro"
   },
   "datePicker": {
-    "startDate": "Data di partenza",
-    "pickAria": "Scegli la data di partenza",
-    "setToast": "Partenza {{date}} — date assegnate ai giorni",
+    "pickAria": "Cambia le date del viaggio",
     "prevMonth": "Mese precedente",
     "nextMonth": "Mese successivo",
-    "untilN_one": "{{count}} giorno · fino a {{date}}",
-    "untilN_other": "{{count}} giorni · fino a {{date}}",
-    "pickHint": "Scegli il giorno di partenza",
-    "remove": "Rimuovi"
+    "pickHint": "Scegli il primo giorno, poi l’ultimo",
+    "remove": "Rimuovi",
+    "range": "Date del viaggio",
+    "start": "Inizio",
+    "end": "Fine",
+    "setDates": "Imposta le date",
+    "done": "Fatto",
+    "length_one": "{{count}} giorno",
+    "length_other": "{{count}} giorni",
+    "lengthToast_one": "{{count}} giorno, fino al {{date}}",
+    "lengthToast_other": "{{count}} giorni, fino al {{date}}",
+    "shorter_one": "Verrà tolto {{count}} giorno.",
+    "shorter_other": "Verranno tolti {{count}} giorni.",
+    "shorterPlans_one": "La tappa prevista ({{count}}) passa all’ultimo giorno pieno.",
+    "shorterPlans_other": "Le {{count}} tappe previste passano all’ultimo giorno pieno.",
+    "shorterDrives": "Alcuni di quei giorni prevedono guida: poi ricontrolla il percorso."
   },
   "map": {
     "poi": {
@@ -102,7 +112,8 @@
       "srcTrip": "Nel viaggio",
       "srcSuggestions": "Consigli",
       "inSuggestions": "nei consigli",
-      "emptyHint": "Nessun consiglio ancora: chiedi a Ulisse idee extra e le vedrai qui sulla mappa"
+      "emptyHint": "Nessun consiglio ancora: chiedi a Ulisse idee extra e le vedrai qui sulla mappa",
+      "emptyHosted": "Questo viaggio non ha suggerimenti"
     },
     "search": {
       "placeholder": "Cerca un luogo sulla mappa…",
@@ -567,8 +578,6 @@
     "title": "I miei viaggi",
     "subtitle": "Pianifica, ottimizza e condividi i tuoi itinerari",
     "import": "Importa",
-    "create": "Crea",
-    "newTripPlaceholder": "Nome del viaggio… (es. Weekend a Roma)",
     "confirmDelete": "Eliminare definitivamente il viaggio \"{{title}}\"?",
     "toasts": {
       "created": "Viaggio creato — buona pianificazione!",
@@ -582,9 +591,10 @@
     "days_other": "{{count}} giorni",
     "stops_one": "{{count}} tappa",
     "stops_other": "{{count}} tappe",
-    "agentHint": "Ulisse lo costruisce con te",
-    "fromScratch": "Preferisci partire da zero?",
-    "createManually": "crea un viaggio manualmente"
+    "savedHere": "I viaggi sono salvati in questo browser, solo su questo dispositivo. Usa Esporta per tenerne una copia.",
+    "builtOn": "Basato su",
+    "builtBy": "di Andrea Protani, esteso da Tommy Roldan (AGPL-3.0)",
+    "source": "Codice sorgente"
   },
   "interview": {
     "ideasKicker": "Serve ispirazione?",
@@ -777,7 +787,10 @@
       "hostel": "Ostello",
       "camp_site": "Campeggio",
       "alpine_hut": "Rifugio"
-    }
+    },
+    "mapOpen": "Vedi i prezzi live sulla mappa",
+    "mapClose": "Chiudi la mappa dei prezzi",
+    "mapNote": "Prezzi per le tue date dai siti di prenotazione, mostrati da Stay22. Questo sito può ricevere una commissione se prenoti."
   },
   "route": {
     "title": "Il tuo percorso",
@@ -824,5 +837,19 @@
     "stayNotes": "Scegli dove dormire nella scheda Alloggi.",
     "checkoutTitle": "Check-out",
     "checkout": "Check-out e rientro a casa"
+  },
+  "newTrip": {
+    "intro": "Scegli dove e quando. Il viaggio viene diviso in giorni su strade reali, e puoi cambiare tutto dopo.",
+    "hint": "Scegli luoghi e date",
+    "dates": "Date",
+    "restHere": "Resti qui fino alla data di fine",
+    "name": "Nome del viaggio (facoltativo)",
+    "namePlaceholder": "Se lo lasci vuoto, viene dai luoghi",
+    "build": "Crea il viaggio",
+    "needPlaces": "Aggiungi da dove parti e dove vai.",
+    "empty": "Parti da un piano vuoto",
+    "chat": "Pianificalo in chat con Ulisse",
+    "tooShort_one": "Il tragitto richiede {{count}} giorno, quindi il viaggio finisce {{date}}.",
+    "tooShort_other": "Il tragitto richiede {{count}} giorni, quindi il viaggio finisce {{date}}."
   }
 }

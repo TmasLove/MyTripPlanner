@@ -14,6 +14,7 @@ import { chainedDayCoords, estimateDayKm } from '../lib/geo'
 import { exportTripImages, internTripImages } from '../lib/imgdb'
 import DatePicker, { CalendarPanel } from './DatePicker'
 import LanguageSwitcher from './LanguageSwitcher'
+import { HOSTED } from '../lib/hosted'
 import Modal from './Modal'
 import { DemoBadgeInline } from '../demo/DemoBadge'
 
@@ -132,7 +133,7 @@ export default function Header() {
         {/* actions */}
         <div className="flex shrink-0 items-center gap-1.5 @[40rem]:gap-2">
           <div className="max-lg:hidden"><BudgetBadge costs={costs} fuelUsd={fuelUsd} totalUsd={totalUsd} currency={currency} /></div>
-          <ChatToggle />
+          {!HOSTED && <ChatToggle />}
           {usesCar && <div className="max-lg:hidden"><CarSettings /></div>}
           <div className="max-lg:hidden"><DatePicker /></div>
           <button
@@ -167,7 +168,7 @@ export default function Header() {
           <span className={`whitespace-nowrap text-[12px] font-bold ${d0 ? 'text-ink-800' : 'text-ink-400'}`}>
             {d0 && dN
               ? `${fmtDate(d0, { day: 'numeric', month: 'short' })} – ${fmtDate(dN, { day: 'numeric', month: 'short' })}`
-              : t('datePicker.startDate')}
+              : t('datePicker.setDates')}
           </span>
         </button>
         {totalUsd > 0 && (
@@ -550,17 +551,19 @@ function CarForm({ onDone }) {
             </div>
           </div>
 
-          <div className="mt-3 rounded-xl bg-ink-50 p-2.5">
-            <p className="text-[11px] leading-snug text-ink-500">
-              {t('header.car.priceHint')}
-            </p>
-            <button
-              onClick={askAgent}
-              className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-lg bg-violet-600 py-1.5 text-[11.5px] font-bold text-white transition hover:bg-violet-700"
-            >
-              <Bot size={13} /> {t('header.car.askAgentButton')}
-            </button>
-          </div>
+          {!HOSTED && (
+            <div className="mt-3 rounded-xl bg-ink-50 p-2.5">
+              <p className="text-[11px] leading-snug text-ink-500">
+                {t('header.car.priceHint')}
+              </p>
+              <button
+                onClick={askAgent}
+                className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-lg bg-violet-600 py-1.5 text-[11.5px] font-bold text-white transition hover:bg-violet-700"
+              >
+                <Bot size={13} /> {t('header.car.askAgentButton')}
+              </button>
+            </div>
+          )}
     </>
   )
 }

@@ -8,6 +8,7 @@ import { useTrip, useUI, toast, activeTrip } from '../store'
 import { bestInsertion } from '../lib/geo'
 import { CATS, CAT_KEYS, classify } from '../lib/categories'
 import i18n from '../i18n'
+import { HOSTED } from '../lib/hosted'
 
 export const usePoi = create((set) => ({
   enabled: false,
@@ -185,7 +186,7 @@ export function PoiControl() {
 
           {source !== 'trip' && nSuggestions === 0 && (
             <p className="mt-2 rounded-lg bg-amber-50 px-2 py-1.5 text-[10.5px] font-semibold leading-snug text-amber-700">
-              {t('map.poi.emptyHint')}
+              {t(HOSTED ? 'map.poi.emptyHosted' : 'map.poi.emptyHint')}
             </p>
           )}
         </div>

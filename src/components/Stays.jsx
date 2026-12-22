@@ -8,7 +8,8 @@ import { useTranslation } from 'react-i18next'
 import i18n from '../i18n'
 import { Users, BedDouble, Wallet, Star, Minus, Plus, Loader2, ExternalLink, MapPin, CalendarX, Check } from 'lucide-react'
 import { useTrip, useUI, activeTrip, toast } from '../store'
-import { stayGroups, stayLinks, searchBookingLive, searchRentalsLive, fits, stayPinsFrom, HOSTED, LIVE_STAYS } from '../lib/stays'
+import { stayGroups, stayLinks, searchBookingLive, searchRentalsLive, fits, stayPinsFrom, stayMapUrl, LIVE_STAYS } from '../lib/stays'
+import { NO_SERVER } from '../lib/hosted'
 import { readStayLink } from '../lib/staySites'
 import { searchLodgingNear } from '../lib/corridor'
 import { dayDate, fmtDate, fmtMoney, fmtKm } from '../lib/utils'
@@ -197,6 +198,7 @@ function StayCard({ g, trip }) {
       </div>
       <p className="mt-1.5 text-[11px] text-ink-400">{t('stays.linksHint', { guests: party.guests, bedrooms: party.bedrooms })}</p>
 
+      <StayMap g={g} party={party} cur={cur} />
       <AddFound g={g} cur={cur} onUse={use} />
 
       {/* live prices: need a server with Chrome (local, or VITE_STAYS_API when hosted) */}
@@ -214,7 +216,7 @@ function StayCard({ g, trip }) {
           )}
         </div>
         {live.status === 'loading' && <p className="mt-2 flex items-center gap-2 text-[12px] font-semibold text-ink-500"><Loader2 size={14} className="animate-spin" /> {t('stays.liveLoading')}</p>}
-        {live.status === 'error' && <p className="mt-2 text-[12px] font-semibold text-rose-700">{live.offline ? t(HOSTED ? 'stays.liveHostedOffline' : 'stays.liveOffline') : t('stays.liveError')}</p>}
+        {live.status === 'error' && <p className="mt-2 text-[12px] font-semibold text-rose-700">{live.offline ? t(NO_SERVER ? 'stays.liveHostedOffline' : 'stays.liveOffline') : t('stays.liveError')}</p>}
         {live.status === 'done' && <LiveList data={live.data} party={party} cur={cur} onUse={use} />}
       </div>}
 
@@ -263,6 +265,27 @@ function StayCard({ g, trip }) {
         </div>
       )}
     </section>
+  )
+}
+
+/* Booking.com, Vrbo and Expedia prices on one map, in the visitor's browser */
+function StayMap({ g, party, cur }) {
+  const { t, i18n } = useTranslation()
+  const [open, setOpen] = useState(false)
+  const url = stayMapUrl(g, party, cur, i18n.language)
+  if (!url) return null
+  return (
+    <div className="mt-3">
+      <button onClick={() => setOpen((o) => !o)} aria-expanded={open} className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl bg-emerald-700 px-3 text-[13px] font-bold text-white hover:bg-emerald-800">
+        <MapPin size={15} /> {open ? t('stays.mapClose') : t('stays.mapOpen')}
+      </button>
+      {open && (
+        <>
+          <iframe src={url} title={t('stays.mapOpen')} loading="lazy" className="mt-2 h-[460px] w-full rounded-xl border-0 bg-ink-50" />
+          <p className="mt-1 text-[11px] text-ink-500">{t('stays.mapNote')}</p>
+        </>
+      )}
+    </div>
   )
 }
 

@@ -7,13 +7,15 @@ import { normalizeTrip, uid, DAY_COLORS, isoDate } from './lib/utils'
 /* i18n is initialized before this module (see main.jsx import order):
    defaults below are evaluated lazily, but the seed language is read here */
 import i18n from './i18n'
+import { DEMO, NO_SERVER } from './lib/hosted'
+import { resizeDays } from './lib/tripDates'
 
 const seedData = i18n.language === 'it' ? seedIt : seedEn
 const seed = () => normalizeTrip(structuredClone(seedData))
 /* the sample road trip: Miami → Nashville → Beech Mountain */
 const seedRoadTrip = () => {
   const t = normalizeTrip(structuredClone(seedBeech))
-  if (import.meta.env.VITE_DEMO === '1') {
+  if (NO_SERVER) {
     /* a hosted demo outlives any fixed date: start on a Monday about six
        weeks out, so the stay searches always open with bookable dates */
     const d = new Date()
@@ -55,6 +57,7 @@ export const useTrip = create(
         set((s) => ({ trips: [...s.trips, t], activeId: t.id }))
         return t.id
       },
+      addTrip: (t) => set((s) => ({ trips: [...s.trips, t], activeId: t.id })),
       setPhase: (phase) => set((s) => upd(s, (t) => ({ ...t, phase }))),
       setBrief: (brief) => set((s) => upd(s, (t) => ({ ...t, brief }))),
       setNotes: (notes) => set((s) => upd(s, (t) => ({ ...t, notes }))),
@@ -87,6 +90,16 @@ export const useTrip = create(
       /* ---------- trip meta ---------- */
       setTitle: (title) => set((s) => upd(s, (t) => ({ ...t, title: title.trim() || i18n.t('store.myTrip') }))),
       setStartDate: (startDate) => set((s) => upd(s, (t) => ({ ...t, startDate }))),
+      /* longer or shorter trip: nights change at the last place you sleep */
+      setTripLength: (n) => set((s) => upd(s, (t) => {
+        const days = resizeDays(t.days, n)
+        const by = days.length - t.days.length
+        const stops = t.route?.stops
+        const route = stops?.length && by
+          ? { ...t.route, stops: stops.map((x, i) => (i === stops.length - 1 && x.nights > 0 ? { ...x, nights: Math.max(1, x.nights + by) } : x)) }
+          : t.route
+        return { ...t, days, route }
+      })),
       setCar: (patch) => set((s) => upd(s, (t) => ({ ...t, car: { ...t.car, ...patch } }))),
       setCurrency: (currency) => set((s) => upd(s, (t) => ({ ...t, currency }))),
       setCenter: (center) => set((s) => upd(s, (t) => ({ ...t, center }))),
@@ -287,7 +300,7 @@ export const useTrip = create(
       name: 'tripplanner.v2',
       version: 11,
       /* demo builds keep everything per-session: every visit starts pristine */
-      storage: createJSONStorage(() => (import.meta.env.VITE_DEMO === '1' ? sessionStorage : localStorage)),
+      storage: createJSONStorage(() => (DEMO ? sessionStorage : localStorage)),
       partialize: (s) => ({ trips: s.trips, activeId: s.activeId }),
       migrate: (persisted, fromVersion) => {
         /* v≤3 stored a single { trip } */

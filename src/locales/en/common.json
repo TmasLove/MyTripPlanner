@@ -448,15 +448,14 @@
       "srcTrip": "In the trip",
       "srcSuggestions": "Suggestions",
       "inSuggestions": "in the suggestions",
-      "emptyHint": "No suggestions yet: ask Ulisse for extra ideas and you'll see them here on the map"
+      "emptyHint": "No suggestions yet: ask Ulisse for extra ideas and you'll see them here on the map",
+      "emptyHosted": "This trip has no suggestions"
     }
   },
   "dashboard": {
     "title": "My trips",
     "subtitle": "Plan, optimize and share your itineraries",
     "import": "Import",
-    "create": "Create",
-    "newTripPlaceholder": "Trip name… (e.g. Weekend in Rome)",
     "confirmDelete": "Permanently delete the trip \"{{title}}\"?",
     "toasts": {
       "created": "Trip created — happy planning!",
@@ -470,9 +469,10 @@
     "days_other": "{{count}} days",
     "stops_one": "{{count}} stop",
     "stops_other": "{{count}} stops",
-    "agentHint": "Ulisse builds it with you",
-    "fromScratch": "Prefer to start from scratch?",
-    "createManually": "create a trip manually"
+    "savedHere": "Your trips are saved in this browser, on this device only. Use Export to keep a copy.",
+    "builtOn": "Built on",
+    "builtBy": "by Andrea Protani, extended by Tommy Roldan (AGPL-3.0)",
+    "source": "Source code"
   },
   "interview": {
     "ideasKicker": "Need a spark?",
@@ -599,15 +599,25 @@
     "suggestion": "suggestion"
   },
   "datePicker": {
-    "startDate": "Departure date",
-    "pickAria": "Pick the departure date",
-    "setToast": "Departing {{date}} — dates assigned to the days",
+    "pickAria": "Change the trip dates",
     "prevMonth": "Previous month",
     "nextMonth": "Next month",
-    "untilN_one": "{{count}} day · until {{date}}",
-    "untilN_other": "{{count}} days · until {{date}}",
-    "pickHint": "Pick the departure day",
-    "remove": "Remove"
+    "pickHint": "Pick the first day, then the last",
+    "remove": "Remove",
+    "range": "Trip dates",
+    "start": "Start",
+    "end": "End",
+    "setDates": "Set dates",
+    "done": "Done",
+    "length_one": "{{count}} day",
+    "length_other": "{{count}} days",
+    "lengthToast_one": "{{count}} day, until {{date}}",
+    "lengthToast_other": "{{count}} days, until {{date}}",
+    "shorter_one": "This removes {{count}} day.",
+    "shorter_other": "This removes {{count}} days.",
+    "shorterPlans_one": "Its {{count}} planned stop moves to your last full day.",
+    "shorterPlans_other": "Their {{count}} planned stops move to your last full day.",
+    "shorterDrives": "Some of those days include driving, so check the route afterwards."
   },
   "suggestions": {
     "emptyTitle": "No suggestions for this trip, yet",
@@ -777,7 +787,10 @@
       "hostel": "Hostel",
       "camp_site": "Campground",
       "alpine_hut": "Mountain hut"
-    }
+    },
+    "mapOpen": "See live prices on a map",
+    "mapClose": "Close the price map",
+    "mapNote": "Prices for your dates from booking sites, shown by Stay22. This site may earn a commission if you book."
   },
   "route": {
     "title": "Your route",
@@ -824,5 +837,19 @@
     "stayNotes": "Pick a place in the Stays tab.",
     "checkoutTitle": "Check out",
     "checkout": "Check out and head home"
+  },
+  "newTrip": {
+    "intro": "Say where and when. The drive is split into days on real roads, and you can change everything later.",
+    "hint": "Pick places and dates",
+    "dates": "Dates",
+    "restHere": "You stay here until the end date",
+    "name": "Trip name (optional)",
+    "namePlaceholder": "Made from the places if you leave it empty",
+    "build": "Build my trip",
+    "needPlaces": "Add where you leave from and where you are going.",
+    "empty": "Start with an empty plan",
+    "chat": "Plan it by chatting with Ulisse",
+    "tooShort_one": "The drive needs {{count}} day, so the trip ends {{date}}.",
+    "tooShort_other": "The drive needs {{count}} days, so the trip ends {{date}}."
   }
 }

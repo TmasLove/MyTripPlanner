@@ -10,6 +10,8 @@ import { internTripImages } from '../lib/imgdb'
 import { useItemImages } from './ItemImage'
 import ConfirmDialog from './ConfirmDialog'
 import Toast from './Toast'
+import NewTrip from './NewTrip'
+import { HOSTED } from '../lib/hosted'
 import LanguageSwitcher from './LanguageSwitcher'
 import { StorageSetupCard, StorageSettingsRow } from './StorageCard'
 
@@ -24,19 +26,10 @@ export default function Dashboard() {
   const ask = useUI((s) => s.ask)
   const fileRef = useRef(null)
   const [creating, setCreating] = useState(false)
-  const [newTitle, setNewTitle] = useState('')
 
-  /* the primary path: a new trip is born as a conversation with the agent */
+  /* the other way in: a conversation with the agent */
   const onCreateWithAgent = () => {
     createTrip(t('store.newTrip'), 'interview')
-  }
-
-  /* discreet manual fallback */
-  const onCreate = () => {
-    createTrip(newTitle.trim())
-    setCreating(false)
-    setNewTitle('')
-    toast(t('dashboard.toasts.created'))
   }
 
   const onImportFile = (e) => {
@@ -78,7 +71,7 @@ export default function Dashboard() {
               <Upload size={15} /> <span className="hidden sm:inline">{t('dashboard.import')}</span>
             </button>
             <button
-              onClick={onCreateWithAgent}
+              onClick={() => setCreating(true)}
               className="flex items-center gap-1.5 rounded-xl bg-brand-500 px-3.5 py-2 text-sm font-semibold text-white shadow-md shadow-brand-500/30 transition hover:bg-brand-600 active:scale-[.97]"
             >
               <Plus size={16} strokeWidth={2.6} /> {t('store.newTrip')}
@@ -90,25 +83,6 @@ export default function Dashboard() {
 
       <main className="mx-auto max-w-5xl px-4 py-6 sm:px-6">
         <StorageSetupCard />
-        {creating && (
-          <div className="anim-fade-up mb-5 flex flex-wrap items-center gap-2 rounded-2xl border border-brand-200 bg-white p-4 shadow-sm">
-            <input
-              autoFocus
-              value={newTitle}
-              onChange={(e) => setNewTitle(e.target.value)}
-              onKeyDown={(e) => { if (e.key === 'Enter') onCreate(); if (e.key === 'Escape') setCreating(false) }}
-              placeholder={t('dashboard.newTripPlaceholder')}
-              className="min-w-0 flex-1 rounded-xl border border-ink-200 px-3.5 py-2.5 text-sm outline-none transition placeholder:text-ink-300 focus:border-brand-400 focus:ring-2 focus:ring-brand-400/20"
-            />
-            <button onClick={() => setCreating(false)} className="rounded-xl border border-ink-200 px-4 py-2.5 text-sm font-semibold text-ink-600 transition hover:bg-ink-50">
-              {t('common.cancel')}
-            </button>
-            <button onClick={onCreate} className="rounded-xl bg-brand-500 px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-brand-500/30 transition hover:bg-brand-600">
-              {t('dashboard.create')}
-            </button>
-          </div>
-        )}
-
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {trips.map((trip) => (
             <TripCard
@@ -126,28 +100,29 @@ export default function Dashboard() {
           ))}
 
           <button
-            onClick={onCreateWithAgent}
+            onClick={() => setCreating(true)}
             className="flex min-h-44 flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-ink-300 font-display text-sm font-bold text-ink-400 transition hover:border-brand-400 hover:bg-brand-50/40 hover:text-brand-600"
           >
             <Plus size={24} strokeWidth={2.4} />
             {t('store.newTrip')}
-            <span className="font-sans text-[11px] font-medium text-ink-400">{t('dashboard.agentHint')}</span>
+            <span className="font-sans text-[11px] font-medium text-ink-400">{t('newTrip.hint')}</span>
           </button>
         </div>
 
-        <p className="mt-6 text-center text-xs text-ink-400">
-          {t('dashboard.fromScratch')}{' '}
-          <button
-            onClick={() => setCreating(true)}
-            className="font-semibold text-ink-500 underline decoration-ink-300 underline-offset-2 transition hover:text-ink-700"
-          >
-            {t('dashboard.createManually')}
-          </button>
-        </p>
+        {HOSTED && (
+          <p className="mt-6 text-center text-xs leading-relaxed text-ink-500">
+            {t('dashboard.savedHere')}<br />
+            {t('dashboard.builtOn')}{' '}
+            <a href="https://github.com/Prot10/MyTripPlanner" target="_blank" rel="noopener noreferrer" className="font-semibold underline">MyTripPlanner</a>
+            {' '}{t('dashboard.builtBy')}{' · '}
+            <a href="https://github.com/TmasLove/MyTripPlanner" target="_blank" rel="noopener noreferrer" className="font-semibold underline">{t('dashboard.source')}</a>
+          </p>
+        )}
 
         <StorageSettingsRow />
       </main>
 
+      {creating && <NewTrip onClose={() => setCreating(false)} onChat={onCreateWithAgent} />}
       <ConfirmDialog />
       <Toast />
     </div>

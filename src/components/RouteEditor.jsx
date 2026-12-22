@@ -197,7 +197,7 @@ export default function RouteEditor({ trip }) {
   )
 }
 
-function RowIcon({ Icon }) {
+export function RowIcon({ Icon }) {
   return (
     <span className="mt-1 grid size-9 shrink-0 place-items-center rounded-full bg-ink-100 text-ink-500">
       <Icon size={15} />
@@ -205,15 +205,27 @@ function RowIcon({ Icon }) {
   )
 }
 
-function IconBtn({ Icon, label, disabled, onClick }) {
+export function IconBtn({ Icon, label, disabled, onClick }) {
   return (
-    <button onClick={onClick} disabled={disabled} aria-label={label} title={label} className="grid size-9 place-items-center rounded-lg text-ink-500 hover:bg-ink-100 disabled:opacity-30">
+    <button type="button" onClick={onClick} disabled={disabled} aria-label={label} title={label} className="grid size-9 place-items-center rounded-lg text-ink-500 hover:bg-ink-100 disabled:opacity-30">
       <Icon size={15} />
     </button>
   )
 }
 
-function PlaceField({ id, label, placeholder, value, onChange }) {
+export function Counter({ label, value, min, max, text, onChange }) {
+  const { t } = useTranslation()
+  const btn = 'grid size-9 place-items-center rounded-lg bg-ink-100 text-ink-700 hover:bg-ink-200 disabled:opacity-40'
+  return (
+    <div className="flex items-center gap-1" role="group" aria-label={label}>
+      <button type="button" disabled={value <= min} onClick={() => onChange(value - 1)} aria-label={t('stays.less')} className={btn}><Minus size={14} /></button>
+      <span className="min-w-20 text-center text-[12.5px] font-bold text-ink-700">{text}</span>
+      <button type="button" disabled={value >= max} onClick={() => onChange(value + 1)} aria-label={t('stays.more')} className={btn}><Plus size={14} /></button>
+    </div>
+  )
+}
+
+export function PlaceField({ id, label, placeholder, value, onChange }) {
   const { t } = useTranslation()
   const [q, setQ] = useState(value?.label ?? '')
   const [results, setResults] = useState(null)
@@ -230,7 +242,8 @@ function PlaceField({ id, label, placeholder, value, onChange }) {
     setMsg('')
     try {
       const r = await searchPlace(text)
-      setResults(r)
+      if (r.length === 1) pick(r[0])
+      else setResults(r)
       if (!r.length) setMsg(t('route.noResults'))
     } catch {
       setMsg(t('route.lookupError'))
@@ -262,6 +275,7 @@ function PlaceField({ id, label, placeholder, value, onChange }) {
             if (e.key === 'Enter') { e.preventDefault(); run() }
             if (e.key === 'Escape') setResults(null)
           }}
+          onBlur={() => { if (!resolved && !results && !msg) run() }}
           placeholder={placeholder}
           autoComplete="off"
           className="min-w-0 flex-1 bg-transparent text-[16px] font-semibold text-ink-800 outline-none placeholder:font-normal placeholder:text-ink-400 sm:text-[14px]"
@@ -271,7 +285,7 @@ function PlaceField({ id, label, placeholder, value, onChange }) {
         ) : resolved ? (
           <Check size={16} className="mx-2.5 shrink-0 text-emerald-600" aria-label={t('route.found')} />
         ) : (
-          <button onClick={run} disabled={!q.trim()} aria-label={t('route.search')} title={t('route.search')} className="grid size-9 shrink-0 place-items-center rounded-lg text-ink-500 hover:bg-ink-100 disabled:opacity-30">
+          <button type="button" onClick={run} disabled={!q.trim()} aria-label={t('route.search')} title={t('route.search')} className="grid size-9 shrink-0 place-items-center rounded-lg text-ink-500 hover:bg-ink-100 disabled:opacity-30">
             <Search size={16} />
           </button>
         )}
@@ -283,7 +297,7 @@ function PlaceField({ id, label, placeholder, value, onChange }) {
         <ul className="absolute inset-x-0 z-30 mt-1 max-h-72 overflow-auto rounded-xl bg-white py-1 shadow-lg ring-1 ring-ink-200">
           {results.map((p) => (
             <li key={`${p.lat},${p.lng},${p.label}`}>
-              <button onClick={() => pick(p)} className="block min-h-11 w-full px-3 py-1.5 text-left hover:bg-ink-50">
+              <button type="button" onClick={() => pick(p)} className="block min-h-11 w-full px-3 py-1.5 text-left hover:bg-ink-50">
                 <span className="block text-[13px] font-bold text-ink-800">{p.label}</span>
                 <span className="block truncate text-[11.5px] text-ink-400">{p.full}</span>
               </button>

@@ -23,7 +23,7 @@
     "site:dev": "cd site && vite",
     "site:build": "cd site && vite build",
     "demo:build": "VITE_DEMO=1 vite build --base=/demo/ --outDir dist-site/demo --emptyOutDir",
-    "mytrip:build": "VITE_DEMO=1 vite build --base=/mytrip/ --outDir dist-mytrip --emptyOutDir",
+    "mytrip:build": "VITE_HOSTED=1 vite build --base=/mytrip/ --outDir dist-mytrip --emptyOutDir",
     "site:preview": "npm run site:build && npm run demo:build && vite preview --outDir dist-site --port 5300"
   },
   "engines": {
