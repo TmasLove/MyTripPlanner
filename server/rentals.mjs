@@ -12,34 +12,10 @@
 
 import puppeteer from 'puppeteer-core'
 import { findChrome } from './chrome.mjs'
+import { parsePlace, vacasaUrl, holiduUrl } from '../src/lib/staySites.js'
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/
 const MAX_KM = 60
-
-const STATES = {
-  AL: 'Alabama', AK: 'Alaska', AZ: 'Arizona', AR: 'Arkansas', CA: 'California', CO: 'Colorado', CT: 'Connecticut',
-  DE: 'Delaware', FL: 'Florida', GA: 'Georgia', HI: 'Hawaii', ID: 'Idaho', IL: 'Illinois', IN: 'Indiana', IA: 'Iowa',
-  KS: 'Kansas', KY: 'Kentucky', LA: 'Louisiana', ME: 'Maine', MD: 'Maryland', MA: 'Massachusetts', MI: 'Michigan',
-  MN: 'Minnesota', MS: 'Mississippi', MO: 'Missouri', MT: 'Montana', NE: 'Nebraska', NV: 'Nevada', NH: 'New Hampshire',
-  NJ: 'New Jersey', NM: 'New Mexico', NY: 'New York', NC: 'North Carolina', ND: 'North Dakota', OH: 'Ohio',
-  OK: 'Oklahoma', OR: 'Oregon', PA: 'Pennsylvania', RI: 'Rhode Island', SC: 'South Carolina', SD: 'South Dakota',
-  TN: 'Tennessee', TX: 'Texas', UT: 'Utah', VT: 'Vermont', VA: 'Virginia', WA: 'Washington', WV: 'West Virginia',
-  WI: 'Wisconsin', WY: 'Wyoming',
-}
-
-/* "Beech Mountain, NC" → { town, state }; state is null outside the US */
-export function parsePlace(location) {
-  const parts = String(location).split(',').map((s) => s.trim()).filter(Boolean)
-  const town = parts[0] ?? ''
-  for (const p of parts.slice(1)) {
-    const code = p.replace(/\s+\d{5}(-\d{4})?$/, '')
-    const state = STATES[code.toUpperCase()] ?? Object.values(STATES).find((s) => s.toLowerCase() === code.toLowerCase())
-    if (state) return { town, state, rest: parts.slice(1) }
-  }
-  return { town, state: null, rest: parts.slice(1) }
-}
-
-const slug = (s) => encodeURIComponent(s.trim().replace(/[\s/]+/g, '-'))
 
 function kmBetween(a, b) {
   const rad = Math.PI / 180
@@ -64,7 +40,7 @@ export function sliceObject(text, from) {
 const SITES = {
   vacasa: {
     label: 'Vacasa',
-    url: (q) => q.state && `https://www.vacasa.com/search?place=/usa/${slug(q.state)}/${slug(q.town)}/&arrival=${q.checkin}&departure=${q.checkout}&adults=${q.adults}`,
+    url: vacasaUrl,
     async read(page, q) {
       await page.waitForFunction(
         () => document.querySelector('.unit-listing a[href*="/unit/"]') || /no homes match|page not found/i.test(document.body.innerText),
@@ -108,7 +84,7 @@ const SITES = {
   },
   holidu: {
     label: 'Vrbo (Holidu)',
-    url: (q) => `https://www.holidu.com/s/${[q.town, ...(q.state ? [q.state, 'United States'] : q.rest)].map(slug).join('--')}?checkin=${q.checkin}&checkout=${q.checkout}&adults=${q.adults}&bedrooms=${q.bedrooms}&currency=${q.currency}`,
+    url: holiduUrl,
     async read(page, q) {
       await page.waitForFunction(() => [...document.scripts].some((s) => s.textContent.includes('"offersV2"')), { timeout: 15_000 })
       const text = await page.evaluate(() => [...document.scripts].find((s) => s.textContent.includes('"offersV2"')).textContent)
@@ -160,7 +136,8 @@ async function runSite(browser, id, q) {
 }
 
 export async function searchRentals(args) {
-  const { town, state, rest } = parsePlace(args.location ?? '')
+  const location = String(args.location ?? '')
+  const { town } = parsePlace(location)
   const checkin = String(args.checkin ?? '')
   const checkout = String(args.checkout ?? '')
   if (!town) throw new Error('location is required.')
@@ -171,7 +148,7 @@ export async function searchRentals(args) {
   const lng = Number.parseFloat(args.lng)
   const located = Number.isFinite(lat) && Number.isFinite(lng)
   const q = {
-    town, state, rest, checkin, checkout, nights,
+    location, checkin, checkout, nights,
     adults: Math.max(1, Math.min(16, Number(args.adults) || 2)),
     bedrooms: Math.max(1, Math.min(10, Number(args.bedrooms) || 1)),
     currency: args.currency === 'EUR' ? 'EUR' : 'USD',

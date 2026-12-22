@@ -9,6 +9,7 @@
    Stay sites have no free API: nothing here scrapes Airbnb or Vrbo itself. */
 
 import { haversineKm } from './geo'
+import { vacasaUrl, holiduUrl } from './staySites'
 import { dayDate, isoDate, fmtMoney, fmtKm } from './utils'
 
 /* a hosted build has no local server: VITE_STAYS_API points it at a
@@ -114,6 +115,12 @@ export function stayLinks(g, party, currency = 'USD') {
       nflt: nflt.join(';'),
     }),
   })
+
+  /* rentals on two more sites that take the whole trip in the address */
+  const query = { location: place, checkin: dated ? g.checkin : null, checkout: dated ? g.checkout : null, adults: party.guests, bedrooms: party.bedrooms, currency }
+  for (const [id, label, url] of [['vacasa', 'Vacasa', vacasaUrl(query)], ['holidu', 'Holidu', holiduUrl(query)]]) {
+    if (url) links.push({ id, label, url })
+  }
 
   /* Google: hotels and rentals with the dates in plain words (Google's own
      date encoding is private, so the phrase carries them) */

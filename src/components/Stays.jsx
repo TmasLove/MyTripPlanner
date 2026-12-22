@@ -9,6 +9,7 @@ import i18n from '../i18n'
 import { Users, BedDouble, Wallet, Star, Minus, Plus, Loader2, ExternalLink, MapPin, CalendarX, Check } from 'lucide-react'
 import { useTrip, useUI, activeTrip, toast } from '../store'
 import { stayGroups, stayLinks, searchBookingLive, searchRentalsLive, fits, stayPinsFrom, HOSTED, LIVE_STAYS } from '../lib/stays'
+import { readStayLink } from '../lib/staySites'
 import { searchLodgingNear } from '../lib/corridor'
 import { dayDate, fmtDate, fmtMoney, fmtKm } from '../lib/utils'
 import { useCorridor } from './CorridorLayer'
@@ -196,6 +197,8 @@ function StayCard({ g, trip }) {
       </div>
       <p className="mt-1.5 text-[11px] text-ink-400">{t('stays.linksHint', { guests: party.guests, bedrooms: party.bedrooms })}</p>
 
+      <AddFound g={g} cur={cur} onUse={use} />
+
       {/* live prices: need a server with Chrome (local, or VITE_STAYS_API when hosted) */}
       {LIVE_STAYS && <div className="mt-4 border-t border-ink-100 pt-3">
         <div className="flex items-center justify-between gap-2">
@@ -260,6 +263,55 @@ function StayCard({ g, trip }) {
         </div>
       )}
     </section>
+  )
+}
+
+/* a place found on one of those sites, brought back by hand: works on any
+   device, with the price the site showed to this visitor */
+function AddFound({ g, cur, onUse }) {
+  const { t } = useTranslation()
+  const [open, setOpen] = useState(false)
+  const [link, setLink] = useState('')
+  const [name, setName] = useState('')
+  const [total, setTotal] = useState('')
+  const found = readStayLink(link)
+  const title = name.trim() || found?.name || ''
+  const amount = Number(total)
+  const ready = title && amount > 0 && (!link.trim() || found)
+  const field = 'mt-1 min-h-11 w-full rounded-xl border border-ink-200 bg-white px-3 text-[16px] font-semibold text-ink-800'
+
+  const add = (e) => {
+    e.preventDefault()
+    if (!ready) return
+    /* the hotel item stores a nightly price: keep the cents so the total survives */
+    onUse({ name: title, url: found?.url, source: found?.source, pricePerNight: Math.round((amount / g.nights) * 100) / 100, notes: '' })
+    setOpen(false); setLink(''); setName(''); setTotal('')
+  }
+
+  if (!open) {
+    return (
+      <button onClick={() => setOpen(true)} className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl bg-violet-600 px-3 text-[13px] font-bold text-white hover:bg-violet-700">
+        <Plus size={15} /> {t('stays.foundOpen')}
+      </button>
+    )
+  }
+  return (
+    <form onSubmit={add} className="mt-3 flex flex-col gap-2.5 rounded-xl bg-ink-50 p-3 text-[12.5px] font-semibold text-ink-700 ring-1 ring-ink-200">
+      <label>{t('stays.foundLink')}
+        <input value={link} onChange={(e) => setLink(e.target.value)} placeholder="https://" autoCapitalize="off" autoCorrect="off" className={field} />
+      </label>
+      {link.trim() && <p className={`-mt-1 text-[11.5px] ${found ? 'text-emerald-700' : 'text-rose-700'}`}>{found ? found.source : t('stays.foundBadLink')}</p>}
+      <label>{t('stays.foundName')}
+        <input value={name} onChange={(e) => setName(e.target.value)} placeholder={found?.name ?? ''} className={field} />
+      </label>
+      <label>{t('stays.foundTotal', { count: g.nights, cur })}
+        <input value={total} onChange={(e) => setTotal(e.target.value)} type="number" inputMode="decimal" min="0" step="any" className={field} />
+      </label>
+      <div className="flex gap-2">
+        <button type="submit" disabled={!ready} className="min-h-11 flex-1 rounded-xl bg-violet-600 px-3 text-[13px] font-bold text-white hover:bg-violet-700 disabled:opacity-40">{t('stays.foundAdd')}</button>
+        <button type="button" onClick={() => setOpen(false)} className="min-h-11 rounded-xl bg-white px-3 text-[13px] font-bold text-ink-600 ring-1 ring-ink-200 hover:bg-ink-100">{t('stays.foundCancel')}</button>
+      </div>
+    </form>
   )
 }
 
