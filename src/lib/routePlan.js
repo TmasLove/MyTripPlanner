@@ -122,7 +122,7 @@ function carryOver(trip, route) {
   for (const d of trip.days) {
     if (keepIds.has(d.id)) continue
     for (const it of d.items) {
-      if (!PLAN_TYPES.has(it.type) || it.id === start?.id || it.routeStart) continue
+      if (!PLAN_TYPES.has(it.type) || it.id === start?.id || it.routeStart || it.routeStop) continue
       const fits = it.lat != null && bestInsertion(chain, { lat: it.lat, lng: it.lng }).addedKm <= FIT_KM
       orphans.push({ it, fits })
     }
@@ -157,7 +157,7 @@ export async function buildRouteDays(trip, route, { onProgress } = {}) {
   const byId = new Map(trip.days.map((d) => [d.id, d]))
   const oldStart = oldStartItem(trip)
   const plansOf = (id) => (byId.get(id)?.items ?? [])
-    .filter((it) => PLAN_TYPES.has(it.type) && it.id !== oldStart?.id && !it.routeStart)
+    .filter((it) => PLAN_TYPES.has(it.type) && it.id !== oldStart?.id && !it.routeStart && !it.routeStop)
     .map((it) => ({ ...it, id: uid() }))
   const hotelOf = (id) => {
     const h = (byId.get(id)?.items ?? []).filter((it) => it.type === 'hotel').pop()
@@ -229,8 +229,9 @@ export async function buildRouteDays(trip, route, { onProgress } = {}) {
     }
 
     if (to.nights === 0) {
-      /* a stop along the way: visit, then keep driving the same day */
-      cur.items.push({ id: uid(), type: 'activity', title: to.label, time: '', dur: 60, notes: '', lat: to.lat, lng: to.lng, links: [] })
+      /* a stop along the way: visit, then keep driving the same day.
+         routeStop: it belongs to the route, so the next rebuild makes it afresh */
+      cur.items.push({ id: uid(), type: 'activity', routeStop: true, title: to.label, time: '', dur: 60, notes: '', lat: to.lat, lng: to.lng, links: [] })
       here = to
       continue
     }

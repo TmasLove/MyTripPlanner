@@ -1,5 +1,6 @@
 node_modules
 dist
+dist-mytrip
 dist-site
 dist-demo-test
 .DS_Store

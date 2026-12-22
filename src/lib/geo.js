@@ -190,7 +190,8 @@ export async function reverseTown(lat, lng) {
   let best = null
   try {
     const q = `[out:json][timeout:20];node(around:25000,${lat},${lng})["place"~"^(city|town)$"]["name"];out tags center 40;`
-    const data = await overpass(q, { timeoutMs: 20_000, staggerMs: 3000 })
+    const ask = () => overpass(q, { timeoutMs: 20_000, staggerMs: 1500 })
+    const data = await ask() ?? await ask() // busy mirrors: worth a second try, the fallback can be a county
     for (const el of data?.elements ?? []) {
       const pop = parseInt(String(el.tags.population ?? '').replace(/[^0-9]/g, ''), 10) || (el.tags.place === 'city' ? 50_000 : 5000)
       const km = haversineKm([lat, lng], [el.lat, el.lon])

@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { FlaskConical, RotateCcw, Info, X } from 'lucide-react'
 
-const REPO = 'https://github.com/Prot10/MyTripPlanner'
+const REPO = 'https://github.com/TmasLove/MyTripPlanner'
+const UPSTREAM = 'https://github.com/Prot10/MyTripPlanner'
 
 function GitHubIcon({ size = 14 }) {
   return (
@@ -116,6 +117,14 @@ function DemoDisclaimer({ open, onClose, it, onRestart }) {
               {it
                 ? 'Per provarlo per davvero, con un agente vero e i tuoi abbonamenti Claude o ChatGPT: scarica il repository e avvialo sul tuo computer.'
                 : 'To try it for real, with a real agent and your own Claude or ChatGPT subscription: download the repository and start it on your machine.'}
+            </p>
+
+            <p className="mt-2 text-[12px] leading-relaxed text-ink-500">
+              {it ? 'Basato su ' : 'Built on '}
+              <a href={UPSTREAM} target="_blank" rel="noreferrer" className="font-bold underline">MyTripPlanner</a>
+              {it
+                ? ' di Andrea Protani (AGPL-3.0). Percorso, Lungo la strada e Alloggi sono aggiunte di Tommy Roldan.'
+                : ' by Andrea Protani (AGPL-3.0). The route editor, Along the way and Stays were added by Tommy Roldan.'}
             </p>
 
             <div className="mt-4 flex flex-wrap gap-2">

@@ -187,8 +187,8 @@ function StayCard({ g, trip }) {
       </div>
       <p className="mt-1.5 text-[11px] text-ink-400">{t('stays.linksHint', { guests: party.guests, bedrooms: party.bedrooms })}</p>
 
-      {/* live Booking.com */}
-      <div className="mt-4 border-t border-ink-100 pt-3">
+      {/* live Booking.com: needs the local server, so hosted demo builds leave it out */}
+      {import.meta.env.VITE_DEMO !== '1' && <div className="mt-4 border-t border-ink-100 pt-3">
         <div className="flex items-center justify-between gap-2">
           <h4 className="text-[13px] font-bold text-ink-800">{t('stays.liveTitle')}</h4>
           {live.status !== 'loading' && (
@@ -204,7 +204,7 @@ function StayCard({ g, trip }) {
         {live.status === 'loading' && <p className="mt-2 flex items-center gap-2 text-[12px] font-semibold text-ink-500"><Loader2 size={14} className="animate-spin" /> {t('stays.liveLoading')}</p>}
         {live.status === 'error' && <p className="mt-2 text-[12px] font-semibold text-rose-700">{live.offline ? t('stays.liveOffline') : t('stays.liveError')}</p>}
         {live.status === 'done' && <LiveList data={live.data} party={party} cur={cur} onUse={use} />}
-      </div>
+      </div>}
 
       {/* OpenStreetMap */}
       {g.lat != null && (

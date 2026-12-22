@@ -4,6 +4,8 @@
 
 # MyTripPlanner
 
+> **This is Tommy Roldan's fork** of [Prot10/MyTripPlanner](https://github.com/Prot10/MyTripPlanner) by Andrea Protani, who built the planner, the map and Ulisse. This fork adds [road-trip planning](#road-trips-along-the-way--stays): a route editor that takes any address, scenic routing, stops along the road, overnight splits and a stays finder. The website, live demo and donation links below belong to the original project.
+
 **Plan road trips by talking.** Ulisse — an AI agent running on your own Claude or ChatGPT subscription — interviews you, then builds the whole itinerary live: stops, real roads on the map, timings, budget, **real hotels from Booking.com and real restaurants from Google Maps**.
 
 <a href="https://prot10.github.io/MyTripPlanner/"><img src="https://img.shields.io/badge/Website-visit-ff7a59?style=for-the-badge" alt="Website" /></a>&nbsp;

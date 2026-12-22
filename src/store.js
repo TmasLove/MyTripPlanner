@@ -3,7 +3,7 @@ import { persist, createJSONStorage } from 'zustand/middleware'
 import seedIt from './data/seed.it.json'
 import seedEn from './data/seed.en.json'
 import seedBeech from './data/seed.beech.en.json'
-import { normalizeTrip, uid, DAY_COLORS } from './lib/utils'
+import { normalizeTrip, uid, DAY_COLORS, isoDate } from './lib/utils'
 /* i18n is initialized before this module (see main.jsx import order):
    defaults below are evaluated lazily, but the seed language is read here */
 import i18n from './i18n'
@@ -11,7 +11,17 @@ import i18n from './i18n'
 const seedData = i18n.language === 'it' ? seedIt : seedEn
 const seed = () => normalizeTrip(structuredClone(seedData))
 /* the sample road trip: Miami → Nashville → Beech Mountain */
-const seedRoadTrip = () => normalizeTrip(structuredClone(seedBeech))
+const seedRoadTrip = () => {
+  const t = normalizeTrip(structuredClone(seedBeech))
+  if (import.meta.env.VITE_DEMO === '1') {
+    /* a hosted demo outlives any fixed date: start on a Monday about six
+       weeks out, so the stay searches always open with bookable dates */
+    const d = new Date()
+    d.setDate(d.getDate() + 42 + ((8 - d.getDay()) % 7))
+    t.startDate = isoDate(d)
+  }
+  return t
+}
 
 const blankTrip = (title, phase = 'active') =>
   normalizeTrip({
