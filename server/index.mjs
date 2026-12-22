@@ -13,6 +13,7 @@ import { createAuth } from './auth.mjs'
 import { createMcpHandler } from './mcp-http.mjs'
 import { createStorage } from './storage.mjs'
 import { searchHotels } from './booking.mjs'
+import { searchRentals } from './rentals.mjs'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const PORT = Number(process.env.AGENT_PORT || 5200)
@@ -54,12 +55,13 @@ const http = createServer(async (req, res) => {
     mcpHandler?.(req, res)
     return
   }
-  /* live Booking.com search for the Stays panel (same headless-Chrome
-     search Ulisse uses; free, runs on this machine). Local requests only. */
-  if (req.method === 'GET' && req.url.startsWith('/api/stays/booking')) {
+  /* live searches for the Stays panel: Booking.com (the same headless-Chrome
+     search Ulisse uses) and vacation rentals. Free, run on this machine. */
+  const staySearch = { '/api/stays/booking': searchHotels, '/api/stays/rentals': searchRentals }[req.url.split('?')[0]]
+  if (req.method === 'GET' && staySearch) {
     const q = Object.fromEntries(new URL(req.url, 'http://localhost').searchParams)
     try {
-      const result = await searchHotels(q)
+      const result = await staySearch(q)
       res.writeHead(200, { 'content-type': 'application/json' })
       res.end(JSON.stringify(result))
     } catch (e) {

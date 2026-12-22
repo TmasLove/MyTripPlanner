@@ -97,8 +97,9 @@ Two extra planner tabs for long drives. Everything here is free and needs no API
 - **Scenic stops & landmarks**: named viewpoints, waterfalls, parks, historic sites and museums within 2–15 miles of the road you actually drive, from OpenStreetMap via Overpass. Each day lists its best few in driving order, with the detour each one costs. *Add* drops a stop into the day you drive past it, at the point that adds the least distance.
 - **Stays**: set guests, bedrooms, a nightly budget and a minimum review score once. Every night stop then gets:
   - live Booking.com prices and review scores (the local headless search Ulisse already uses);
+  - live vacation rentals the same way: Vacasa homes with real totals for your dates, and Vrbo homes through the comparison site Holidu, marked as typical prices because Holidu does not price them for exact dates;
   - real lodging nearby from OpenStreetMap;
-  - Airbnb, Vrbo, Booking.com and Google Hotels searches prefilled with your dates, guests, bedrooms and budget. Airbnb and Vrbo have no free API and block scraping, so these open on their own sites.
+  - Airbnb, Vrbo, Booking.com and Google Hotels searches prefilled with your dates, guests, bedrooms and budget. Airbnb and Vrbo have no free API and do not allow automated searches, so these open on their own sites.
 
   *Use* books a result into those nights, and the budget picks up the price.
 - In English, distances show in miles.
@@ -237,6 +238,7 @@ server/
   bridge.mjs               browser bridge: tool calls in, live edits out
   tools.mjs                shared tool definitions (SDK + MCP)
   booking.mjs              live Booking.com accommodation search (headless Chrome)
+  rentals.mjs              live Vacasa and Vrbo-via-Holidu search (headless Chrome)
   places.mjs               live Google Maps restaurant search (headless Chrome)
   chrome.mjs               shared headless-browser infrastructure
   prompts/<lang>/          persona, interview and planning rules, per language

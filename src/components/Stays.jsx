@@ -1,6 +1,6 @@
 /* "Stays": who is travelling and the nightly budget, then every night of
-   the trip with free ways to find a bed there — live Booking.com prices and
-   review scores (local headless search), real lodging from OpenStreetMap,
+   the trip with free ways to find a bed there — live Booking.com, Vacasa and
+   Vrbo (via Holidu) homes (local headless search), real lodging from OpenStreetMap,
    and prefilled Airbnb / Vrbo / Booking.com / Google searches. */
 
 import { useEffect, useMemo, useState } from 'react'
@@ -8,7 +8,7 @@ import { useTranslation } from 'react-i18next'
 import i18n from '../i18n'
 import { Users, BedDouble, Wallet, Star, Minus, Plus, Loader2, ExternalLink, MapPin, CalendarX, Check } from 'lucide-react'
 import { useTrip, useUI, activeTrip, toast } from '../store'
-import { stayGroups, stayLinks, searchBookingLive, fits, stayPinsFrom } from '../lib/stays'
+import { stayGroups, stayLinks, searchBookingLive, searchRentalsLive, fits, stayPinsFrom } from '../lib/stays'
 import { searchLodgingNear } from '../lib/corridor'
 import { dayDate, fmtDate, fmtMoney, fmtKm } from '../lib/utils'
 import { useCorridor } from './CorridorLayer'
@@ -124,13 +124,22 @@ function StayCard({ g, trip }) {
 
   const loadLive = async () => {
     setLive({ status: 'loading' })
-    try {
-      const data = await searchBookingLive(g, party, cur)
-      setLive({ status: 'done', data })
-      showPins(data.properties ?? [], 'booking')
-    } catch (e) {
+    /* one site failing must not hide the others */
+    const [booking, rentals] = await Promise.allSettled([searchBookingLive(g, party, cur), searchRentalsLive(g, party, cur)])
+    if (booking.status === 'rejected' && rentals.status === 'rejected') {
+      const e = booking.reason
       setLive({ status: 'error', offline: e.message === 'NO_SERVER' || e instanceof TypeError })
+      return
     }
+    const b = booking.value
+    const r = rentals.value
+    const sources = [
+      { id: 'booking', label: 'Booking.com', status: b && !b.hint ? 'ok' : 'error', count: b?.properties?.length ?? 0, search_url: b?.search_url ?? links.find((l) => l.id === 'booking')?.url },
+      ...(r?.sources ?? [{ id: 'rentals', label: 'Vacasa / Vrbo', status: 'error', count: 0 }]),
+    ]
+    const properties = [...(b?.properties ?? []), ...(r?.properties ?? [])]
+    setLive({ status: 'done', data: { properties, sources, results_found: b?.results_found, bookingCount: b?.properties?.length ?? 0 } })
+    showPins(properties, 'booking')
   }
   const loadOsm = async () => {
     if (g.lat == null) return
@@ -187,7 +196,7 @@ function StayCard({ g, trip }) {
       </div>
       <p className="mt-1.5 text-[11px] text-ink-400">{t('stays.linksHint', { guests: party.guests, bedrooms: party.bedrooms })}</p>
 
-      {/* live Booking.com: needs the local server, so hosted demo builds leave it out */}
+      {/* live prices: need the local server, so hosted demo builds leave them out */}
       {import.meta.env.VITE_DEMO !== '1' && <div className="mt-4 border-t border-ink-100 pt-3">
         <div className="flex items-center justify-between gap-2">
           <h4 className="text-[13px] font-bold text-ink-800">{t('stays.liveTitle')}</h4>
@@ -256,31 +265,55 @@ function StayCard({ g, trip }) {
 
 function LiveList({ data, party, cur, onUse }) {
   const { t, i18n } = useTranslation()
+  const [source, setSource] = useState('all')
+  const [all, setAll] = useState(false)
   const props = data.properties ?? []
+  const sources = (data.sources ?? []).filter((s) => s.status !== 'unsupported')
+  const problems = sources.filter((s) => s.status !== 'ok')
   if (!props.length) {
     return (
-      <p className="mt-2 text-[12px] text-ink-500">
-        {data.hint ? t('stays.liveFallback') : t('stays.liveNone')}{' '}
-        {data.search_url && <a href={data.search_url} target="_blank" rel="noreferrer" className="font-bold text-violet-700 underline">Booking.com</a>}
-      </p>
+      <>
+        <p className="mt-2 text-[12px] text-ink-500">{problems.length === sources.length ? t('stays.liveFallback') : t('stays.liveNone')}</p>
+        <SourceProblems list={problems} />
+      </>
     )
   }
-  const sorted = [...props].sort((a, b) => (fits(a, party) === 'ok' ? 0 : 1) - (fits(b, party) === 'ok' ? 0 : 1))
+  /* what fits first; then exact prices before typical ones */
+  const rank = (p) => (fits(p, party, cur) === 'ok' ? 0 : 2) + (p.price_is_typical ? 1 : 0)
+  const names = [...new Set(props.map((p) => p.source))]
+  const sorted = props.filter((p) => source === 'all' || p.source === source).sort((a, b) => rank(a) - rank(b))
+  const shown = all ? sorted : sorted.slice(0, 10)
   return (
     <>
+      <SourceProblems list={problems} />
+      {names.length > 1 && (
+        <div className="mt-2 flex flex-wrap gap-1.5">
+          {['all', ...names].map((n) => (
+            <button
+              key={n}
+              onClick={() => { setSource(n); setAll(false) }}
+              aria-pressed={source === n}
+              className={`min-h-9 rounded-lg px-2.5 text-[12px] font-bold ring-1 ${source === n ? 'bg-ink-900 text-white ring-ink-900' : 'bg-white text-ink-600 ring-ink-200 hover:bg-ink-100'}`}
+            >
+              {n === 'all' ? t('stays.allSites') : n} {n === 'all' ? props.length : props.filter((p) => p.source === n).length}
+            </button>
+          ))}
+        </div>
+      )}
       {/* the count is read off Booking's page heading: trust it only when it is consistent */}
-      {data.results_found > 0 && data.results_found >= (data.properties?.length ?? 0) && data.results_found < 15 && (
+      {data.results_found > 0 && data.results_found >= data.bookingCount && data.results_found < 15 && (
         <p className="mt-2 text-[12px] font-semibold text-amber-800">{t('stays.fewLeft', { n: data.results_found })}</p>
       )}
       <ul className="mt-2 flex flex-col gap-1.5">
-        {sorted.map((p) => {
-          const verdict = fits(p, party)
+        {shown.map((p) => {
+          const verdict = fits(p, party, cur)
           return (
             <li key={p.url ?? p.name} className={`flex items-center gap-3 rounded-xl px-3 py-2 ring-1 ${verdict === 'ok' ? 'bg-white ring-ink-200' : 'bg-ink-50 opacity-70 ring-ink-200'}`}>
               <div className="min-w-0 flex-1">
                 <a href={p.url} target="_blank" rel="noopener noreferrer" className="block truncate text-[13px] font-bold text-ink-900 hover:text-violet-700">{p.name}</a>
                 <div className="flex flex-wrap items-center gap-x-1.5 text-[11.5px] font-semibold text-ink-500">
-                  {p.price_per_night != null && <span className="text-ink-800">{fmtMoney(p.price_per_night, p.currency ?? cur)}{t('hotels.perNight')}</span>}
+                  <span className="text-violet-700">{p.source} ·</span>
+                  {p.price_per_night != null && <span className="text-ink-800">{p.price_is_typical ? '~' : ''}{fmtMoney(p.price_per_night, p.currency ?? cur)}{t('hotels.perNight')}</span>}
                   {p.total_price != null && <span>· {t('stays.totalN', { total: fmtMoney(p.total_price, p.currency ?? cur) })}</span>}
                   {p.review_score != null && (
                     <span className={`rounded px-1 text-white ${p.review_score >= 8.5 ? 'bg-emerald-600' : p.review_score >= 7.5 ? 'bg-sky-600' : 'bg-ink-500'}`}>
@@ -288,13 +321,15 @@ function LiveList({ data, party, cur, onUse }) {
                     </span>
                   )}
                   {p.review_count != null && <span>{t('hotels.reviews', { count: p.review_count, n: p.review_count.toLocaleString(i18n.language) })}</span>}
+                  {p.bedrooms != null && <span>· {t('stays.beds', { n: p.bedrooms })}</span>}
                   {p.distKm != null && <span>· {fmtKm(p.distKm, 1)}</span>}
+                  {p.price_is_typical && <span className="text-amber-800">· {t('stays.typical')}</span>}
                   {verdict !== 'ok' && <span className="text-rose-700">· {t(`stays.verdict.${verdict}`)}</span>}
                 </div>
               </div>
               {p.available && (
                 <button
-                  onClick={() => onUse({ name: p.name, lat: p.lat, lng: p.lng, url: p.url, source: 'Booking.com', pricePerNight: p.price_per_night })}
+                  onClick={() => onUse({ name: p.name, lat: p.lat, lng: p.lng, url: p.url, source: p.source, pricePerNight: p.price_per_night, ...(p.price_is_typical ? { notes: t('stays.typicalNote') } : {}) })}
                   className="min-h-9 shrink-0 rounded-lg bg-white px-2.5 text-[12px] font-bold text-ink-700 ring-1 ring-ink-200 hover:bg-ink-100"
                 >
                   {t('stays.use')}
@@ -304,6 +339,21 @@ function LiveList({ data, party, cur, onUse }) {
           )
         })}
       </ul>
+      {sorted.length > shown.length && (
+        <button onClick={() => setAll(true)} className="mt-2 min-h-10 w-full rounded-xl bg-ink-100 text-[12px] font-bold text-ink-700 hover:bg-ink-200">
+          {t('stays.showAll', { n: sorted.length })}
+        </button>
+      )}
     </>
   )
+}
+
+function SourceProblems({ list }) {
+  const { t } = useTranslation()
+  return list.map((s) => (
+    <p key={s.id} className="mt-2 text-[12px] text-ink-500">
+      {t('stays.sourceDown', { name: s.label })}{' '}
+      {s.search_url && <a href={s.search_url} target="_blank" rel="noopener noreferrer" className="font-bold text-violet-700 underline">{t('stays.openSite')}</a>}
+    </p>
+  ))
 }

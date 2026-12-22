@@ -117,9 +117,14 @@ export async function searchHotels(args) {
     const raw = await page.evaluate((max) => {
       return [...document.querySelectorAll('[data-testid="property-card"]')].slice(0, max).map((card) => {
         const pick = (sel) => card.querySelector(sel)?.textContent?.trim() ?? null
+        /* Booking may print a nightly price BEFORE the total, with the same
+           test id: the total for the stay is always the last one */
+        const prices = [...card.querySelectorAll('[data-testid="price-and-discounted-price"]')].map((e) => e.textContent.trim())
+        const nightlyOnly = prices.length === 1 && /per night/i.test(card.querySelector('[data-testid="availability-rate-information"]')?.textContent ?? '')
         return {
           name: pick('[data-testid="title"]'),
-          priceText: pick('[data-testid="price-and-discounted-price"]'),
+          priceText: prices[prices.length - 1] ?? null,
+          nightlyOnly,
           reviewText: pick('[data-testid="review-score"]'),
           href: card.querySelector('a[data-testid="title-link"]')?.href ?? null,
           soldOut: /unavailable on our site|sold out/i.test(card.textContent ?? ''),
@@ -141,7 +146,8 @@ export async function searchHotels(args) {
     const properties = raw
       .filter((p) => p.name)
       .map((p) => {
-        const amount = p.priceText ? Number((p.priceText.match(/[\d.,\s]+/)?.[0] ?? '').replace(/[.,](?=\d{3}\b)/g, '').replace(/\s/g, '').replace(',', '.')) : null
+        const shown = p.priceText ? Number((p.priceText.match(/[\d.,\s]+/)?.[0] ?? '').replace(/[.,](?=\d{3}\b)/g, '').replace(/\s/g, '').replace(',', '.')) : null
+        const amount = shown != null && p.nightlyOnly ? shown * nights : shown
         const symbol = p.priceText?.match(/US\$|[€$£]/)?.[0]
         const score = p.reviewText ? Number(p.reviewText.match(/\d+(?:[.,]\d)?/)?.[0]?.replace(',', '.')) : null
         const reviews = p.reviewText?.match(/([\d.,]+)\s*review/i)?.[1]?.replace(/[.,]/g, '') ?? null

@@ -1,10 +1,12 @@
 /* Where you sleep, night by night, and free ways to find a bed there:
    - live Booking.com prices + review scores through the local server's
      headless-Chrome search (server/booking.mjs, no key, no cost)
+   - live vacation rentals the same way (server/rentals.mjs): Vacasa with
+     exact prices, Vrbo homes through Holidu with typical prices
    - real lodging names from OpenStreetMap (corridor.js)
    - search links into Airbnb, Vrbo, Booking.com and Google, prefilled with
      the dates, the party and the budget, for everything else.
-   Stay sites have no free API: nothing here scrapes Airbnb or Vrbo. */
+   Stay sites have no free API: nothing here scrapes Airbnb or Vrbo itself. */
 
 import { haversineKm } from './geo'
 import { dayDate, isoDate, fmtMoney, fmtKm } from './utils'
@@ -138,15 +140,40 @@ export async function searchBookingLive(g, party, currency = 'USD') {
   if (!r.ok) throw new Error(r.status === 404 ? 'NO_SERVER' : `HTTP ${r.status}`)
   const data = await r.json()
   for (const p of data.properties ?? []) {
-    p.distKm = p.lat != null && g.lat != null ? Math.round(haversineKm([g.lat, g.lng], [p.lat, p.lng]) * 10) / 10 : null
+    p.source = 'Booking.com'
+    p.distKm = distFrom(g, p)
   }
   return data
 }
 
+const distFrom = (g, p) => (p.lat != null && g.lat != null ? Math.round(haversineKm([g.lat, g.lng], [p.lat, p.lng]) * 10) / 10 : null)
+
+/* ---------- live vacation rentals through the local server ---------- */
+
+export async function searchRentalsLive(g, party, currency = 'USD') {
+  const qs = new URLSearchParams({
+    location: placeOf(g),
+    ...(g.lat != null ? { lat: String(g.lat), lng: String(g.lng) } : {}),
+    checkin: g.checkin,
+    checkout: g.checkout,
+    adults: String(party.guests),
+    bedrooms: String(party.bedrooms),
+    currency,
+  })
+  const r = await fetch(`/api/stays/rentals?${qs}`)
+  if (!r.ok) throw new Error(r.status === 404 ? 'NO_SERVER' : `HTTP ${r.status}`)
+  const data = await r.json()
+  for (const p of data.properties ?? []) p.distKm = distFrom(g, p)
+  return data
+}
+
 /* the budget/review verdict for one live result */
-export function fits(p, party) {
+export function fits(p, party, currency) {
   if (!p.available) return 'soldOut'
-  if (party.maxNight && p.price_per_night > party.maxNight) return 'overBudget'
+  /* a price in another currency cannot be held against the budget */
+  const comparable = !currency || !p.currency || p.currency === currency
+  if (party.maxNight && comparable && p.price_per_night > party.maxNight) return 'overBudget'
+  if (party.minScore && p.review_score == null) return 'noScore'
   if (party.minScore && (p.review_score ?? 0) < party.minScore) return 'lowScore'
   return 'ok'
 }
@@ -165,6 +192,6 @@ export function stayPinsFrom(group, list, kind, currency) {
         ? [p.review_score != null ? `${p.review_score.toFixed(1)}/10` : null, p.distKm != null ? fmtKm(p.distKm, 1) : null].filter(Boolean).join(' · ')
         : [p.kind?.replace('_', ' '), p.distKm != null ? fmtKm(p.distKm, 1) : null].filter(Boolean).join(' · '),
       url: p.url ?? p.website ?? null,
-      source: kind === 'booking' ? 'Booking.com' : 'Website',
+      source: kind === 'booking' ? p.source ?? 'Booking.com' : 'Website',
     }))
 }
